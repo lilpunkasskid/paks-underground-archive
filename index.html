@@ -343,6 +343,7 @@
     .form-row input[type="text"],
     .form-row input[type="number"],
     .form-row input[type="password"],
+    .form-row input[type="url"],
     .form-row select,
     .form-row textarea {
       width: 100%;
@@ -419,7 +420,7 @@
       .win-btn { min-height: 36px; padding: 6px 10px; font-size: 12px; }
       .win-btn.del-btn { min-height: 28px; padding: 3px 7px; font-size: 11px; }
       .folder-item { min-height: 36px; padding: 8px; font-size: 12px; }
-      input[type="text"], input[type="number"], input[type="password"], select, textarea {
+      input[type="text"], input[type="number"], input[type="password"], input[type="url"], select, textarea {
         font-size: 16px !important;
         min-height: 38px;
       }
@@ -562,7 +563,7 @@
         <div class="win-inset" style="display:flex; flex-direction:column; gap:6px;">
           <button class="win-btn red" onclick="openPostReviewModal()">✍️ WRITE ALBUM REVIEW</button>
           <button class="win-btn red" onclick="openNewThreadModal()">💬 CREATE FORUM THREAD</button>
-          <button class="win-btn" onclick="openModal('uploadTrackModal')">🎧 UPLOAD MY TRACK</button>
+          <button class="win-btn" onclick="openModal('uploadTrackModal')">🎧 SUBMIT MY TRACK</button>
           <button class="win-btn" onclick="exportArchiveJson()">💾 BACKUP ARCHIVE.JSON</button>
         </div>
       </div>
@@ -579,7 +580,7 @@
       <div class="win-box">
         <div class="win-titlebar" style="background:linear-gradient(90deg, #000000, #404040);">
           <span>🛡️ ADMIN_MOD.EXE</span>
-          <span>[LOCKED]</span>
+          <span id="adminLockBadge">[LOCKED]</span>
         </div>
         <div class="win-inset" id="adminPanel"></div>
       </div>
@@ -731,7 +732,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: UPLOAD_TRACK.EXE -->
+  <!-- MODAL 4: UPLOAD_TRACK.EXE (URL-ONLY TO KEEP CLOUD FAST) -->
   <div class="modal-backdrop" id="uploadTrackModal">
     <div class="win-box modal-window">
       <div class="win-titlebar">
@@ -747,13 +748,12 @@
             </div>
             <div class="form-row">
               <label>TRACK TITLE:</label>
-              <input type="text" id="rmmTitle" placeholder="e.g. PROD_TAPE_02.WAV" required />
+              <input type="text" id="rmmTitle" placeholder="e.g. PROD_TAPE_02" required />
             </div>
           </div>
           <div class="form-row">
-            <label>AUDIO LINK (SOUNDCLOUD / DIRECT URL) OR SMALL FILE:</label>
-            <input type="text" id="rmmAudioUrl" placeholder="Paste SoundCloud or direct .mp3 URL..." />
-            <input type="file" id="rmmAudioFile" accept="audio/*" style="width:100%; margin-top:4px;" />
+            <label>SOUNDCLOUD OR DIRECT AUDIO URL (.MP3 / .WAV):</label>
+            <input type="url" id="rmmAudioUrl" placeholder="https://soundcloud.com/... or direct .mp3 link" required />
           </div>
           <div class="form-row">
             <label>COVER ART (64×64 CRUSHED JPEG):</label>
@@ -769,7 +769,7 @@
           </div>
           <div style="display:flex; justify-content:flex-end; gap:6px;">
             <button type="button" class="win-btn" onclick="closeModal('uploadTrackModal')">CANCEL</button>
-            <button type="submit" class="win-btn red">UPLOAD TRACK</button>
+            <button type="submit" id="rmmSubmitBtn" class="win-btn red">SUBMIT TRACK</button>
           </div>
         </form>
       </div>
@@ -1268,7 +1268,6 @@
               btn.textContent = "CLAIM HANDLE / LOGIN";
               return;
             }
-            // Same device reclaiming its own handle
             const updatedPfp = pfpData || existingProfile.pfp || makePixelCover(rawHandle);
             if (pfpData) {
               await window.sb.from("profiles").update({ pfp: updatedPfp }).eq("handle_lower", handleLower);
@@ -1350,7 +1349,10 @@
        ========================================================================= */
     function renderAdminPanel() {
       const el = document.getElementById("adminPanel");
+      const badge = document.getElementById("adminLockBadge");
       if (state.adminPin) {
+        badge.textContent = "[UNLOCKED]";
+        badge.style.color = "#00FF00";
         el.innerHTML = `
           <div style="font-size:11px; color:#006400; font-weight:bold; margin-bottom:6px;">
             ● ADMIN MODE ACTIVE — Delete buttons unlocked on all posts.
@@ -1358,6 +1360,8 @@
           <button class="win-btn" style="width:100%;" onclick="lockAdminMode()">LOCK ADMIN MODE</button>
         `;
       } else {
+        badge.textContent = "[LOCKED]";
+        badge.style.color = "#FFFFFF";
         el.innerHTML = `
           <div style="font-size:10px; color:#404040; margin-bottom:4px;">
             Site owner moderation login:
@@ -2128,17 +2132,18 @@
       const list = state.rmmTracks.filter(t => !q || t.title.toUpperCase().includes(q) || t.artist.toUpperCase().includes(q));
       let html = `
         <div style="padding:8px; background:#111111; color:#FFFFFF; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:2px solid #8B0000;">
-          <div><strong style="color:#00FF00;">RATE_MY_MUSIC.EXE</strong> — Upload tracks/beats for community ratings &amp; feedback.</div>
-          <button class="win-btn red" onclick="openModal('uploadTrackModal')">+ UPLOAD TRACK</button>
+          <div><strong style="color:#00FF00;">RATE_MY_MUSIC.EXE</strong> — Submit SoundCloud / MP3 links for community ratings &amp; feedback.</div>
+          <button class="win-btn red" onclick="openModal('uploadTrackModal')">+ SUBMIT TRACK</button>
         </div>
       `;
       if (!list.length) {
-        container.innerHTML = html + `<div style="padding:32px 16px; text-align:center;"><strong>[NO AUDIO FILES UPLOADED YET]</strong></div>`;
+        container.innerHTML = html + `<div style="padding:32px 16px; text-align:center;"><strong>[NO TRACKS SUBMITTED YET]</strong></div>`;
         return;
       }
       html += `<div style="padding:8px;">`;
       list.slice().reverse().forEach(trk => {
-        const audio = trk.audio_src || trk.audioSrc;
+        const audio = trk.audio_src || trk.audioSrc || "";
+        const isDirectAudio = /\.(mp3|wav|ogg|m4a)(\?.*)?$/i.test(audio);
         const avg = trk.ratings?.length ? Math.round(trk.ratings.reduce((a, b) => a + b, 0) / trk.ratings.length) : null;
         html += `
           <div class="win-box" style="margin-bottom:10px; padding:8px; background:#FFFFFF;">
@@ -2146,19 +2151,29 @@
               <img src="${trk.cover || makePixelCover(trk.title)}" class="cover-64" style="flex-shrink:0;" />
               <div style="flex:1; min-width:0;">
                 <div style="display:flex; justify-content:space-between; gap:6px;">
-                  <div><strong style="color:#8B0000;">${escapeHtml(trk.title)}</strong> — ${escapeHtml(trk.artist)}</div>
+                  <div>
+                    <strong style="color:#8B0000;">${escapeHtml(trk.title)}</strong> — ${escapeHtml(trk.artist)}
+                    <div style="font-size:10px; color:#404040;">submitted by @${escapeHtml(trk.uploader || "anon")}</div>
+                  </div>
                   <div style="display:flex; align-items:center; gap:6px;">
                     ${renderScoreBadge(avg)}
                     ${canUserDelete(trk.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('rmm_tracks', '${trk.id}', '${trk.owner_secret || ""}')">[DEL]</button>` : ""}
                   </div>
                 </div>
                 <p style="margin:4px 0; font-size:11px;">${escapeHtml(trk.notes)}</p>
-                ${audio ? `<audio controls src="${audio}" style="width:100%; height:32px;"></audio>` : ""}
+                ${audio ? (isDirectAudio
+                  ? `<audio controls src="${escapeHtml(audio)}" style="width:100%; height:32px; margin:4px 0;"></audio>`
+                  : `<a href="${escapeHtml(audio)}" target="_blank" class="win-btn" style="display:inline-block; text-decoration:none; margin:4px 0;">▶ LISTEN TO TRACK ↗</a>`) : ""}
                 <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">
                   <input type="number" id="rmmScore_${trk.id}" min="0" max="100" placeholder="0-100" style="width:74px; padding:4px;" />
                   <input type="text" id="rmmComment_${trk.id}" placeholder="Feedback..." style="flex:1; min-width:120px; padding:4px;" />
                   <button class="win-btn" onclick="submitRmmFeedback('${trk.id}')">POST</button>
                 </div>
+                ${(trk.comments && trk.comments.length) ? `
+                  <div style="margin-top:6px; background:#F4F4F4; padding:4px 6px; border:1px solid #C0C0C0; font-size:10px;">
+                    ${trk.comments.map(c => `<div><strong>@${escapeHtml(c.user)}:</strong> ${escapeHtml(c.text)}</div>`).join("")}
+                  </div>
+                ` : ""}
               </div>
             </div>
           </div>
@@ -2169,47 +2184,50 @@
 
     async function submitUserTrack(e) {
       e.preventDefault();
+      const btn = document.getElementById("rmmSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "SUBMITTING...";
+
       const artist = normalizeArtistName(document.getElementById("rmmArtist").value);
       const title = document.getElementById("rmmTitle").value.trim();
       const notes = document.getElementById("rmmNotes").value.trim();
       const cover = document.getElementById("rmmCoverData").value || makePixelCover(title);
-      const fileInp = document.getElementById("rmmAudioFile");
-      const urlInp = document.getElementById("rmmAudioUrl").value.trim();
+      const audioSrc = document.getElementById("rmmAudioUrl").value.trim();
 
-      const done = async (audioSrc) => {
-        const mySecret = getCurrentOwnerSecret();
-        const trackObj = {
-          id: "rmm_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-          artist,
-          title,
-          notes,
-          cover,
-          audio_src: audioSrc,
-          uploader: state.currentUser ? state.currentUser.handle : "anon_" + mySecret.slice(0, 4),
-          owner_secret: mySecret,
-          ratings: [],
-          comments: []
-        };
-        if (window.sb) {
-          const { error } = await window.sb.from("rmm_tracks").insert(trackObj);
-          if (error) {
-            alert("Supabase Track Upload Error: " + error.message);
-            return;
-          }
-        }
-        state.rmmTracks.push(trackObj);
-        cacheLocal();
-        closeModal("uploadTrackModal");
-        switchView("ratemusic");
+      const mySecret = getCurrentOwnerSecret();
+      const trackObj = {
+        id: "rmm_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        artist,
+        title,
+        notes,
+        cover,
+        audio_src: audioSrc,
+        uploader: state.currentUser ? state.currentUser.handle : "anon_" + mySecret.slice(0, 4),
+        owner_secret: mySecret,
+        ratings: [],
+        comments: []
       };
 
-      if (fileInp.files && fileInp.files[0]) {
-        const reader = new FileReader();
-        reader.onload = (ev) => done(ev.target.result);
-        reader.readAsDataURL(fileInp.files[0]);
-      } else {
-        await done(urlInp);
+      if (window.sb) {
+        const { error } = await window.sb.from("rmm_tracks").insert(trackObj);
+        if (error) {
+          alert("Supabase Track Submit Error: " + error.message);
+          btn.disabled = false;
+          btn.textContent = "SUBMIT TRACK";
+          return;
+        }
       }
+
+      state.rmmTracks.push(trackObj);
+      cacheLocal();
+      btn.disabled = false;
+      btn.textContent = "SUBMIT TRACK";
+      document.getElementById("rmmArtist").value = "";
+      document.getElementById("rmmTitle").value = "";
+      document.getElementById("rmmAudioUrl").value = "";
+      document.getElementById("rmmNotes").value = "";
+      closeModal("uploadTrackModal");
+      switchView("ratemusic");
     }
 
     async function submitRmmFeedback(trackId) {
@@ -2267,7 +2285,7 @@
         <div><strong>RELEASES ARCHIVED:</strong> ${state.releases.length}</div>
         <div><strong>USER REVIEWS:</strong> ${state.reviews.length}</div>
         <div><strong>FORUM THREADS:</strong> ${state.forums.length}</div>
-        <div><strong>DEMO UPLOADS:</strong> ${state.rmmTracks.length}</div>
+        <div><strong>DEMO TRACKS:</strong> ${state.rmmTracks.length}</div>
       `;
     }
 
