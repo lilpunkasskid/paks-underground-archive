@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>PAK'S UNDERGROUND ARCHIVE</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-black: #000000;
@@ -399,71 +400,26 @@
       margin-bottom: 12px;
     }
 
-    /* =========================================================
-       MOBILE RESPONSIVE OVERRIDES (PHONES & SMALL TABLETS)
-       ========================================================= */
     @media (max-width: 980px) {
-      body {
-        padding: 4px;
-      }
-
-      .grid-layout {
-        grid-template-columns: 1fr;
-      }
+      body { padding: 4px; }
+      .grid-layout { grid-template-columns: 1fr; }
       .col-center { order: 1; }
       .col-right  { order: 2; }
       .col-left   { order: 3; }
-
-      .header-bar {
-        padding: 8px;
-      }
-      .comic-header {
-        font-size: 17px !important;
-      }
-
-      .win-btn {
-        min-height: 36px;
-        padding: 6px 10px;
-        font-size: 12px;
-      }
-      .folder-item {
-        min-height: 36px;
-        padding: 8px;
-        font-size: 12px;
-      }
-      input[type="text"],
-      input[type="number"],
-      select,
-      textarea {
+      .header-bar { padding: 8px; }
+      .comic-header { font-size: 17px !important; }
+      .win-btn { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+      .folder-item { min-height: 36px; padding: 8px; font-size: 12px; }
+      input[type="text"], input[type="number"], select, textarea {
         font-size: 16px !important;
         min-height: 38px;
       }
-
-      .excel-toolbar {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-      }
-      .excel-toolbar .toolbar-spacer {
-        display: none;
-      }
-
-      .form-grid-2,
-      .form-grid-3 {
-        grid-template-columns: 1fr;
-      }
-
-      .dossier-hero {
-        flex-direction: column;
-        text-align: center;
-      }
-
-      .modal-backdrop {
-        padding: 4px;
-        align-items: flex-end;
-      }
-      .modal-window {
-        max-height: 94vh;
-      }
+      .excel-toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+      .excel-toolbar .toolbar-spacer { display: none; }
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+      .dossier-hero { flex-direction: column; text-align: center; }
+      .modal-backdrop { padding: 4px; align-items: flex-end; }
+      .modal-window { max-height: 94vh; }
     }
   </style>
 </head>
@@ -472,7 +428,7 @@
   <!-- TOP MARQUEE -->
   <div class="top-marquee">
     <marquee scrollamount="5">
-      *** PAK'S UNDERGROUND ARCHIVE *** 100% MANUAL SUBMISSIONS // CORS-SAFE COVER ART PICKER // CASE-NORMALIZED ARTISTS // ARTIST &amp; ALBUM FORUMS // RATE_MY_MUSIC.EXE ***
+      *** PAK'S UNDERGROUND ARCHIVE *** LIVE COMMUNITY DATABASE // CROSS-DEVICE SYNC // CASE-NORMALIZED ARTISTS // ARTIST &amp; ALBUM FORUMS // RATE_MY_MUSIC.EXE ***
     </marquee>
   </div>
 
@@ -494,7 +450,7 @@
           PAK'S UNDERGROUND ARCHIVE <span class="blink" style="font-size:12px; color:#00FF00;">[FOLLOW ME ON IG @LILPUNKASSKID plz &lt;3]</span>
         </h1>
         <div style="color:#C0C0C0; font-size:11px;">
-          RATE ARTISTS, COMMUNITY FORUMS &amp; PERSONAL MUSIC SUBMISSIONS
+          RATE ARTISTS, COMMUNITY FORUMS &amp; PERSONAL MUSIC SUBMISSIONS // <span id="cloudStatusBadge" style="color:#FFFF00;">CONNECTING TO CLOUD...</span>
         </div>
       </div>
     </div>
@@ -504,7 +460,7 @@
     </div>
   </div>
 
-  <!-- 3-COLUMN WORKSPACE (MOBILE STACKS CENTER FIRST) -->
+  <!-- 3-COLUMN WORKSPACE -->
   <div class="grid-layout">
 
     <!-- LEFT SIDEBAR -->
@@ -550,7 +506,7 @@
       <div class="win-box">
         <div class="win-titlebar">
           <span id="centerWindowTitle">🏆 CHARTS_2026.XLS — COMMUNITY RELEASE LEADERBOARD</span>
-          <span>[INDEX_3]</span>
+          <button class="win-btn" style="padding:1px 6px; font-size:10px;" onclick="syncFromCloud()">🔄 SYNC</button>
         </div>
 
         <div class="excel-toolbar">
@@ -614,7 +570,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 1: POST_REVIEW.EXE (Manual Entry + Cover Art)       -->
+  <!-- MODAL 1: POST_REVIEW.EXE                                  -->
   <!-- ========================================================= -->
   <div class="modal-backdrop" id="postReviewModal">
     <div class="win-box modal-window">
@@ -668,7 +624,6 @@
             </div>
           </div>
 
-          <!-- Cover Art Box: Auto Search + Image URL Paste + File Upload -->
           <div class="form-row" style="background:#F0F0F0; padding:6px; border:1px solid #808080;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
               <label style="margin:0;">ALBUM COVER (AUTO-SEARCH OR PASTE/UPLOAD):</label>
@@ -707,7 +662,7 @@
 
           <div style="display:flex; justify-content:flex-end; gap:6px;">
             <button type="button" class="win-btn" onclick="closeModal('postReviewModal')">CANCEL</button>
-            <button type="submit" class="win-btn red">POST REVIEW TO ARCHIVE</button>
+            <button type="submit" class="win-btn red">POST REVIEW TO COMMUNITY</button>
           </div>
         </form>
       </div>
@@ -715,7 +670,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 2: CREATE_FORUM.EXE (Manual Artist or Album Forum)  -->
+  <!-- MODAL 2: CREATE_FORUM.EXE                                 -->
   <!-- ========================================================= -->
   <div class="modal-backdrop" id="newThreadModal">
     <div class="win-box modal-window">
@@ -777,7 +732,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 4: UPLOAD_TRACK.EXE (Rate My Music)                 -->
+  <!-- MODAL 4: UPLOAD_TRACK.EXE                                 -->
   <!-- ========================================================= -->
   <div class="modal-backdrop" id="uploadTrackModal">
     <div class="win-box modal-window">
@@ -798,9 +753,9 @@
             </div>
           </div>
           <div class="form-row">
-            <label>AUDIO FILE (.MP3/.WAV) OR URL:</label>
-            <input type="file" id="rmmAudioFile" accept="audio/*" style="width:100%;" />
-            <input type="text" id="rmmAudioUrl" placeholder="Or paste direct audio / SoundCloud link..." style="margin-top:4px;" />
+            <label>AUDIO LINK (SOUNDCLOUD / DIRECT URL) OR SMALL FILE:</label>
+            <input type="text" id="rmmAudioUrl" placeholder="Paste SoundCloud or direct .mp3 URL (best for mobile/cloud)..." />
+            <input type="file" id="rmmAudioFile" accept="audio/*" style="width:100%; margin-top:4px;" />
           </div>
           <div class="form-row">
             <label>COVER ART (64×64 CRUSHED JPEG):</label>
@@ -824,6 +779,20 @@
   </div>
 
   <script>
+    /* =========================================================================
+       0. SUPABASE SHARED COMMUNITY DATABASE CONFIG
+       PASTE YOUR PROJECT URL & ANON PUBLIC KEY FROM SUPABASE SETTINGS -> API
+       ========================================================================= */
+    const SUPABASE_URL = "https://vurbkzxalcmxrsfdhtas.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_sEaWznx8_j-O0YaZ_hFjuA_o2O1-jqp";
+
+    const isCloudConfigured =
+      SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20;
+
+    const sb = isCloudConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
     /* =========================================================================
        1. NORMALIZATION HELPERS
        ========================================================================= */
@@ -953,9 +922,7 @@
       for (const q of queries) {
         try {
           const url = `https://musicbrainz.org/ws/2/release-group?query=${encodeURIComponent(q)}&fmt=json&limit=8`;
-          const res = await fetch(url, {
-            headers: { "Accept": "application/json" }
-          });
+          const res = await fetch(url, { headers: { "Accept": "application/json" } });
           if (!res.ok) continue;
           const data = await res.json();
           const groups = data["release-groups"] || [];
@@ -979,9 +946,7 @@
             year: r.rg["first-release-date"] ? Number(r.rg["first-release-date"].slice(0, 4)) : null,
             coverUrl: `https://coverartarchive.org/release-group/${r.rg.id}/front-250`
           }));
-        } catch (e) {
-          // Try next query
-        }
+        } catch (e) {}
       }
       return [];
     }
@@ -1062,63 +1027,100 @@
     }
 
     /* =========================================================================
-       3. STATE & STORAGE (100% MANUAL SUBMISSIONS, ZERO FAKE SEED DATA)
+       3. CLOUD SYNC ENGINE (SUPABASE) + LOCAL CACHE FALLBACK
        ========================================================================= */
-    const STORAGE_KEYS = {
-      ARTISTS: "pak_manual_artists_v9",
-      RELEASES: "pak_manual_releases_v9",
-      REVIEWS: "pak_manual_reviews_v9",
-      FORUMS: "pak_manual_forums_v9",
-      RMM: "pak_manual_rmm_v9",
-      USER: "pak_manual_user_v9",
-      USERS_DB: "pak_manual_users_db_v9"
+    const LOCAL_KEYS = {
+      ARTISTS: "pak_cloud_cache_artists",
+      RELEASES: "pak_cloud_cache_releases",
+      REVIEWS: "pak_cloud_cache_reviews",
+      FORUMS: "pak_cloud_cache_forums",
+      RMM: "pak_cloud_cache_rmm",
+      USER: "pak_local_session_user",
+      USERS_DB: "pak_local_session_users_db"
     };
 
     let state = {
-      artists: JSON.parse(localStorage.getItem(STORAGE_KEYS.ARTISTS)) || [],
-      releases: JSON.parse(localStorage.getItem(STORAGE_KEYS.RELEASES)) || [],
-      reviews: JSON.parse(localStorage.getItem(STORAGE_KEYS.REVIEWS)) || [],
-      forums: JSON.parse(localStorage.getItem(STORAGE_KEYS.FORUMS)) || [],
-      rmmTracks: JSON.parse(localStorage.getItem(STORAGE_KEYS.RMM)) || [],
-      currentUser: JSON.parse(localStorage.getItem(STORAGE_KEYS.USER)) || null,
-      usersDb: JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS_DB)) || {},
+      artists: JSON.parse(localStorage.getItem(LOCAL_KEYS.ARTISTS)) || [],
+      releases: JSON.parse(localStorage.getItem(LOCAL_KEYS.RELEASES)) || [],
+      reviews: JSON.parse(localStorage.getItem(LOCAL_KEYS.REVIEWS)) || [],
+      forums: JSON.parse(localStorage.getItem(LOCAL_KEYS.FORUMS)) || [],
+      rmmTracks: JSON.parse(localStorage.getItem(LOCAL_KEYS.RMM)) || [],
+      currentUser: JSON.parse(localStorage.getItem(LOCAL_KEYS.USER)) || null,
+      usersDb: JSON.parse(localStorage.getItem(LOCAL_KEYS.USERS_DB)) || {},
       currentView: "charts",
       selectedReleaseId: null,
       selectedArtistId: null,
       typeFilter: "ALL"
     };
 
-    function saveState() {
+    function cacheLocal() {
       try {
-        localStorage.setItem(STORAGE_KEYS.ARTISTS, JSON.stringify(state.artists));
-        localStorage.setItem(STORAGE_KEYS.RELEASES, JSON.stringify(state.releases));
-        localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(state.reviews));
-        localStorage.setItem(STORAGE_KEYS.FORUMS, JSON.stringify(state.forums));
-        localStorage.setItem(STORAGE_KEYS.RMM, JSON.stringify(state.rmmTracks));
-        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(state.currentUser));
-        localStorage.setItem(STORAGE_KEYS.USERS_DB, JSON.stringify(state.usersDb));
-      } catch (err) {
-        alert("Browser storage limit reached (usually from large uploaded audio files). Try linking external audio URLs or exporting a backup.");
-      }
+        localStorage.setItem(LOCAL_KEYS.ARTISTS, JSON.stringify(state.artists));
+        localStorage.setItem(LOCAL_KEYS.RELEASES, JSON.stringify(state.releases));
+        localStorage.setItem(LOCAL_KEYS.REVIEWS, JSON.stringify(state.reviews));
+        localStorage.setItem(LOCAL_KEYS.FORUMS, JSON.stringify(state.forums));
+        localStorage.setItem(LOCAL_KEYS.RMM, JSON.stringify(state.rmmTracks));
+        localStorage.setItem(LOCAL_KEYS.USER, JSON.stringify(state.currentUser));
+        localStorage.setItem(LOCAL_KEYS.USERS_DB, JSON.stringify(state.usersDb));
+      } catch (e) {}
       updateStatsAndSidebars();
     }
 
-    function ensureCanonicalArtist(rawArtistName) {
+    async function syncFromCloud() {
+      const badge = document.getElementById("cloudStatusBadge");
+      if (!sb) {
+        badge.style.color = "#FF4444";
+        badge.textContent = "LOCAL MODE (ADD SUPABASE KEYS TO SHARE ACROSS DEVICES)";
+        return;
+      }
+
+      badge.style.color = "#FFFF00";
+      badge.textContent = "SYNCING COMMUNITY DB...";
+
+      try {
+        const [artRes, relRes, revRes, forRes, rmmRes] = await Promise.all([
+          sb.from("artists").select("*"),
+          sb.from("releases").select("*"),
+          sb.from("reviews").select("*"),
+          sb.from("forums").select("*"),
+          sb.from("rmm_tracks").select("*")
+        ]);
+
+        if (artRes.data) state.artists = artRes.data;
+        if (relRes.data) state.releases = relRes.data;
+        if (revRes.data) state.reviews = revRes.data;
+        if (forRes.data) state.forums = forRes.data;
+        if (rmmRes.data) state.rmmTracks = rmmRes.data;
+
+        cacheLocal();
+        renderCurrentView();
+        badge.style.color = "#00FF00";
+        badge.textContent = "LIVE COMMUNITY SYNC: ONLINE";
+      } catch (err) {
+        badge.style.color = "#FF4444";
+        badge.textContent = "CLOUD SYNC ERROR (USING CACHE)";
+      }
+    }
+
+    async function ensureCanonicalArtist(rawArtistName) {
       const normName = normalizeArtistName(rawArtistName);
       const artId = makeArtistId(normName);
       let artist = state.artists.find(a => a.id === artId);
       if (!artist) {
         artist = { id: artId, name: normName };
         state.artists.push(artist);
+        if (sb) await sb.from("artists").upsert(artist);
       }
       return artist;
     }
 
-    function ensureCanonicalRelease(rawArtistName, rawReleaseTitle, type = "ALBUM", year = 2025, coverUrlOrData = "") {
-      const artist = ensureCanonicalArtist(rawArtistName);
+    async function ensureCanonicalRelease(rawArtistName, rawReleaseTitle, type = "ALBUM", year = 2025, coverUrlOrData = "") {
+      const artist = await ensureCanonicalArtist(rawArtistName);
       const normTitle = normalizeReleaseTitle(rawReleaseTitle);
       const relId = makeReleaseId(artist.name, normTitle);
       let release = state.releases.find(r => r.id === relId);
+      const finalCover = coverUrlOrData || makePixelCover(normTitle);
+
       if (!release) {
         release = {
           id: relId,
@@ -1126,11 +1128,13 @@
           title: normTitle,
           type: type || "ALBUM",
           year: Number(year) || 2025,
-          cover_64px: coverUrlOrData || makePixelCover(normTitle)
+          cover_64px: finalCover
         };
         state.releases.push(release);
+        if (sb) await sb.from("releases").upsert(release);
       } else if (coverUrlOrData) {
         release.cover_64px = coverUrlOrData;
+        if (sb) await sb.from("releases").update({ cover_64px: coverUrlOrData }).eq("id", release.id);
       }
       return { artist, release };
     }
@@ -1179,7 +1183,7 @@
         };
         state.usersDb[rawHandle.toLowerCase()] = userObj;
         state.currentUser = userObj;
-        saveState();
+        cacheLocal();
         renderAuthPanel();
       };
 
@@ -1195,7 +1199,7 @@
       crushImageFile(input.files[0], 48, 0.25, (dataUrl) => {
         state.currentUser.pfp = dataUrl;
         state.usersDb[state.currentUser.handle.toLowerCase()] = state.currentUser;
-        saveState();
+        cacheLocal();
         renderAuthPanel();
         renderCurrentView();
       });
@@ -1203,12 +1207,12 @@
 
     function logoutUser() {
       state.currentUser = null;
-      saveState();
+      cacheLocal();
       renderAuthPanel();
     }
 
     /* =========================================================================
-       5. MANUAL REVIEW SUBMISSION (SYNCHRONOUS & GUARANTEED TO SAVE)
+       5. MANUAL REVIEW SUBMISSION (PUSHES TO SUPABASE CLOUD)
        ========================================================================= */
     function openPostReviewModal(presetArtist = "", presetRelease = "") {
       document.getElementById("revArtistInput").value = presetArtist;
@@ -1225,7 +1229,7 @@
       }
     }
 
-    function submitReview(e) {
+    async function submitReview(e) {
       e.preventDefault();
       const rawArtist = document.getElementById("revArtistInput").value;
       const rawRelease = document.getElementById("revReleaseInput").value;
@@ -1240,10 +1244,10 @@
       const hiddenCover = document.getElementById("revCoverData").value;
       const cover64 = pastedUrl || hiddenCover || makePixelCover(normalizeReleaseTitle(rawRelease));
 
-      const { release } = ensureCanonicalRelease(rawArtist, rawRelease, type, year, cover64);
+      const { release } = await ensureCanonicalRelease(rawArtist, rawRelease, type, year, cover64);
 
-      state.reviews.push({
-        id: "rev_" + Date.now(),
+      const newRev = {
+        id: "rev_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         release_id: release.id,
         user_handle: state.currentUser ? state.currentUser.handle : "anon_guest",
         user_pfp: state.currentUser ? state.currentUser.pfp : makePixelCover("anon"),
@@ -1252,9 +1256,12 @@
         headline,
         body,
         date: new Date().toLocaleDateString()
-      });
+      };
 
-      saveState();
+      state.reviews.push(newRev);
+      if (sb) await sb.from("reviews").insert(newRev);
+
+      cacheLocal();
       document.getElementById("revFavTrackInput").value = "";
       document.getElementById("revHeadlineInput").value = "";
       document.getElementById("revBodyInput").value = "";
@@ -1263,7 +1270,7 @@
     }
 
     /* =========================================================================
-       6. ARTIST & ALBUM FORUMS (CASE-NORMALIZED TO UPPERCASE)
+       6. ARTIST & ALBUM FORUMS (PUSHES TO SUPABASE CLOUD)
        ========================================================================= */
     function openNewThreadModal(presetType = "ARTIST", presetArtist = "", presetRelease = "") {
       document.getElementById("forumTargetType").value = presetType;
@@ -1279,7 +1286,7 @@
       document.getElementById("forumReleaseRow").style.display = t === "RELEASE" ? "block" : "none";
     }
 
-    function submitNewThread(e) {
+    async function submitNewThread(e) {
       e.preventDefault();
       const targetType = document.getElementById("forumTargetType").value;
       const rawArtist = document.getElementById("forumArtistInput").value;
@@ -1289,37 +1296,40 @@
 
       let targetId = "GENERAL";
       if (targetType === "ARTIST" && rawArtist.trim()) {
-        const art = ensureCanonicalArtist(rawArtist);
+        const art = await ensureCanonicalArtist(rawArtist);
         targetId = art.id;
       } else if (targetType === "RELEASE" && rawArtist.trim() && rawRelease.trim()) {
-        const { release } = ensureCanonicalRelease(rawArtist, rawRelease);
+        const { release } = await ensureCanonicalRelease(rawArtist, rawRelease);
         targetId = release.id;
       }
 
       const author = state.currentUser ? state.currentUser.handle : "anon_user";
       const authorPfp = state.currentUser ? state.currentUser.pfp : makePixelCover("anon");
+      const nowStr = new Date().toLocaleString();
 
       const thread = {
-        id: "thr_" + Date.now(),
-        targetType,
-        targetId,
+        id: "thr_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        target_type: targetType,
+        target_id: targetId,
         title,
         author,
-        authorPfp,
-        createdAt: new Date().toLocaleString(),
+        author_pfp: authorPfp,
+        created_at: nowStr,
         replies: [
           {
             id: "rep_" + Date.now(),
             author,
             authorPfp,
             body,
-            createdAt: new Date().toLocaleString()
+            createdAt: nowStr
           }
         ]
       };
 
       state.forums.push(thread);
-      saveState();
+      if (sb) await sb.from("forums").insert(thread);
+
+      cacheLocal();
       document.getElementById("forumTitleInput").value = "";
       document.getElementById("forumBodyInput").value = "";
       closeModal("newThreadModal");
@@ -1328,14 +1338,16 @@
     }
 
     function getForumTopicBadge(thr) {
-      if (thr.targetType === "ARTIST") {
-        const art = state.artists.find(a => a.id === thr.targetId);
+      const tType = thr.target_type || thr.targetType;
+      const tId = thr.target_id || thr.targetId;
+      if (tType === "ARTIST") {
+        const art = state.artists.find(a => a.id === tId);
         if (art) {
           return `<span class="tag-pill" style="cursor:pointer;" onclick="closeModal('threadViewerModal'); switchView('artist', '${art.id}')">🎤 ARTIST: ${escapeHtml(art.name)}</span>`;
         }
       }
-      if (thr.targetType === "RELEASE") {
-        const rel = state.releases.find(r => r.id === thr.targetId);
+      if (tType === "RELEASE") {
+        const rel = state.releases.find(r => r.id === tId);
         if (rel) {
           const art = state.artists.find(a => a.id === rel.artist_id) || { name: "" };
           return `<span class="tag-pill" style="cursor:pointer;" onclick="closeModal('threadViewerModal'); switchView('release', '${rel.id}')">💿 ALBUM: ${escapeHtml(art.name)} - ${escapeHtml(rel.title)}</span>`;
@@ -1348,7 +1360,7 @@
       const thr = state.forums.find(t => t.id === threadId);
       if (!thr) return;
 
-      const repliesHtml = thr.replies.map((rep, idx) => `
+      const repliesHtml = (thr.replies || []).map((rep, idx) => `
         <div class="win-box" style="margin-bottom:8px;">
           <div style="background:#D4D0C8; padding:3px 6px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #808080; font-size:10px;">
             <div style="display:flex; align-items:center; gap:6px;">
@@ -1384,13 +1396,14 @@
       openModal("threadViewerModal");
     }
 
-    function submitForumReply(e, threadId) {
+    async function submitForumReply(e, threadId) {
       e.preventDefault();
       const thr = state.forums.find(t => t.id === threadId);
       if (!thr) return;
       const body = document.getElementById("forumReplyInput").value.trim();
       if (!body) return;
 
+      thr.replies = thr.replies || [];
       thr.replies.push({
         id: "rep_" + Date.now(),
         author: state.currentUser ? state.currentUser.handle : "anon_user",
@@ -1399,7 +1412,9 @@
         createdAt: new Date().toLocaleString()
       });
 
-      saveState();
+      if (sb) await sb.from("forums").update({ replies: thr.replies }).eq("id", thr.id);
+
+      cacheLocal();
       openThreadViewer(threadId);
       if (state.currentView === "forums") renderCurrentView();
     }
@@ -1504,8 +1519,8 @@
       if (!rows.length) {
         container.innerHTML = `
           <div style="padding:36px 16px; text-align:center;">
-            <div style="font-weight:bold; font-size:13px; margin-bottom:8px;">[0 RELEASES IN ARCHIVE YET — 100% MANUAL MODE]</div>
-            <p style="color:#404040; margin-bottom:12px;">Tap below to submit your first review.</p>
+            <div style="font-weight:bold; font-size:13px; margin-bottom:8px;">[0 RELEASES IN COMMUNITY ARCHIVE YET]</div>
+            <p style="color:#404040; margin-bottom:12px;">Tap below to submit the first community review.</p>
             <button class="win-btn red" onclick="openPostReviewModal()">✍️ WRITE FIRST REVIEW</button>
           </div>
         `;
@@ -1531,7 +1546,7 @@
       `;
 
       rows.forEach((item, idx) => {
-        const forumCount = state.forums.filter(f => f.targetType === "RELEASE" && f.targetId === item.rel.id).length;
+        const forumCount = state.forums.filter(f => (f.target_type || f.targetType) === "RELEASE" && (f.target_id || f.targetId) === item.rel.id).length;
         html += `
           <tr>
             <td class="row-num">${idx + 1}</td>
@@ -1563,7 +1578,7 @@
       if (!rel) return switchView("charts");
       const artist = getArtistById(rel.artist_id);
       const stats = getReleaseStats(rel.id);
-      const relForums = state.forums.filter(f => f.targetType === "RELEASE" && f.targetId === rel.id);
+      const relForums = state.forums.filter(f => (f.target_type || f.targetType) === "RELEASE" && (f.target_id || f.targetId) === rel.id);
 
       let forumsHtml = relForums.length
         ? relForums.map(f => `
@@ -1572,7 +1587,7 @@
                 <button class="link-btn" onclick="openThreadViewer('${f.id}')">${escapeHtml(f.title)}</button>
                 <span style="font-size:10px; color:#404040;"> — started by @${escapeHtml(f.author)}</span>
               </div>
-              <span class="tag-pill">${f.replies.length} POSTS</span>
+              <span class="tag-pill">${(f.replies || []).length} POSTS</span>
             </div>
           `).join("")
         : `<div style="padding:8px; font-size:11px; color:#606060;">No album forum threads yet. Tap "+ START ALBUM FORUM" above!</div>`;
@@ -1636,7 +1651,7 @@
     function renderArtistProfile(container, artistId) {
       const artist = getArtistById(artistId);
       const aStats = getArtistStats(artistId);
-      const artForums = state.forums.filter(f => f.targetType === "ARTIST" && f.targetId === artist.id);
+      const artForums = state.forums.filter(f => (f.target_type || f.targetType) === "ARTIST" && (f.target_id || f.targetId) === artist.id);
 
       const discogHtml = aStats.releases
         .sort((a, b) => b.year - a.year)
@@ -1662,7 +1677,7 @@
                 <button class="link-btn" onclick="openThreadViewer('${f.id}')">${escapeHtml(f.title)}</button>
                 <span style="font-size:10px; color:#404040;"> — @${escapeHtml(f.author)}</span>
               </div>
-              <span class="tag-pill">${f.replies.length} POSTS</span>
+              <span class="tag-pill">${(f.replies || []).length} POSTS</span>
             </div>
           `).join("")
         : `<div style="padding:8px; font-size:11px; color:#606060;">No artist forum threads yet. Tap "+ START ARTIST FORUM" above!</div>`;
@@ -1709,8 +1724,10 @@
     function renderForumsView(container, q) {
       const threads = state.forums.filter(thr => {
         if (!q) return true;
-        const art = thr.targetType === "ARTIST" ? getArtistById(thr.targetId).name : "";
-        const rel = thr.targetType === "RELEASE" ? (state.releases.find(r => r.id === thr.targetId)?.title || "") : "";
+        const tType = thr.target_type || thr.targetType;
+        const tId = thr.target_id || thr.targetId;
+        const art = tType === "ARTIST" ? getArtistById(tId).name : "";
+        const rel = tType === "RELEASE" ? (state.releases.find(r => r.id === tId)?.title || "") : "";
         return (
           thr.title.toUpperCase().includes(q) ||
           thr.author.toUpperCase().includes(q) ||
@@ -1722,7 +1739,7 @@
       let html = `
         <div style="padding:8px; background:#111111; color:#FFFFFF; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:2px solid #8B0000;">
           <div>
-            <strong style="color:#00FF00;">FORUMS.EXE</strong> — Create discussion boards for any Artist or Album (auto-normalized).
+            <strong style="color:#00FF00;">FORUMS.EXE</strong> — Create discussion boards for any Artist or Album.
           </div>
           <button class="win-btn red" onclick="openNewThreadModal()">+ CREATE NEW FORUM</button>
         </div>
@@ -1744,16 +1761,17 @@
       `;
 
       threads.slice().reverse().forEach((thr, idx) => {
+        const pfp = thr.author_pfp || thr.authorPfp || makePixelCover(thr.author);
         html += `
           <tr>
             <td class="row-num">${idx + 1}</td>
             <td>${getForumTopicBadge(thr)}</td>
             <td style="min-width:140px;"><button class="link-btn" style="font-size:12px;" onclick="openThreadViewer('${thr.id}')">${escapeHtml(thr.title)}</button></td>
             <td style="white-space:nowrap;">
-              <img src="${thr.authorPfp || makePixelCover(thr.author)}" style="width:18px; height:18px; vertical-align:middle; border:1px solid #000;" />
+              <img src="${pfp}" style="width:18px; height:18px; vertical-align:middle; border:1px solid #000;" />
               <strong>@${escapeHtml(thr.author)}</strong>
             </td>
-            <td><strong>${thr.replies.length}</strong></td>
+            <td><strong>${(thr.replies || []).length}</strong></td>
             <td><button class="win-btn" onclick="openThreadViewer('${thr.id}')">OPEN</button></td>
           </tr>
         `;
@@ -1818,6 +1836,7 @@
       }
       html += `<div style="padding:8px;">`;
       list.slice().reverse().forEach(trk => {
+        const audio = trk.audio_src || trk.audioSrc;
         const avg = trk.ratings?.length ? Math.round(trk.ratings.reduce((a, b) => a + b, 0) / trk.ratings.length) : null;
         html += `
           <div class="win-box" style="margin-bottom:10px; padding:8px; background:#FFFFFF;">
@@ -1829,7 +1848,7 @@
                   <div>${renderScoreBadge(avg)}</div>
                 </div>
                 <p style="margin:4px 0; font-size:11px;">${escapeHtml(trk.notes)}</p>
-                ${trk.audioSrc ? `<audio controls src="${trk.audioSrc}" style="width:100%; height:32px;"></audio>` : ""}
+                ${audio ? `<audio controls src="${audio}" style="width:100%; height:32px;"></audio>` : ""}
                 <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">
                   <input type="number" id="rmmScore_${trk.id}" min="0" max="100" placeholder="0-100" style="width:74px; padding:4px;" />
                   <input type="text" id="rmmComment_${trk.id}" placeholder="Feedback..." style="flex:1; min-width:120px; padding:4px;" />
@@ -1843,7 +1862,7 @@
       container.innerHTML = html + `</div>`;
     }
 
-    function submitUserTrack(e) {
+    async function submitUserTrack(e) {
       e.preventDefault();
       const artist = normalizeArtistName(document.getElementById("rmmArtist").value);
       const title = document.getElementById("rmmTitle").value.trim();
@@ -1852,14 +1871,21 @@
       const fileInp = document.getElementById("rmmAudioFile");
       const urlInp = document.getElementById("rmmAudioUrl").value.trim();
 
-      const done = (audioSrc) => {
-        state.rmmTracks.push({
-          id: "rmm_" + Date.now(),
-          artist, title, notes, cover, audioSrc,
+      const done = async (audioSrc) => {
+        const trackObj = {
+          id: "rmm_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          artist,
+          title,
+          notes,
+          cover,
+          audio_src: audioSrc,
           uploader: state.currentUser ? state.currentUser.handle : "anon",
-          ratings: [], comments: []
-        });
-        saveState();
+          ratings: [],
+          comments: []
+        };
+        state.rmmTracks.push(trackObj);
+        if (sb) await sb.from("rmm_tracks").insert(trackObj);
+        cacheLocal();
         closeModal("uploadTrackModal");
         switchView("ratemusic");
       };
@@ -1869,18 +1895,24 @@
         reader.onload = (ev) => done(ev.target.result);
         reader.readAsDataURL(fileInp.files[0]);
       } else {
-        done(urlInp);
+        await done(urlInp);
       }
     }
 
-    function submitRmmFeedback(trackId) {
+    async function submitRmmFeedback(trackId) {
       const trk = state.rmmTracks.find(t => t.id === trackId);
       if (!trk) return;
       const s = document.getElementById(`rmmScore_${trackId}`).value;
       const c = document.getElementById(`rmmComment_${trackId}`).value.trim();
+      trk.ratings = trk.ratings || [];
+      trk.comments = trk.comments || [];
       if (s !== "") trk.ratings.push(Math.min(100, Math.max(0, Number(s))));
       if (c) trk.comments.push({ user: state.currentUser ? state.currentUser.handle : "anon", text: c });
-      saveState();
+
+      if (sb) {
+        await sb.from("rmm_tracks").update({ ratings: trk.ratings, comments: trk.comments }).eq("id", trk.id);
+      }
+      cacheLocal();
       renderCurrentView();
     }
 
@@ -1939,6 +1971,7 @@
     renderAuthPanel();
     updateStatsAndSidebars();
     renderCurrentView();
+    syncFromCloud();
   </script>
 </body>
 </html>
