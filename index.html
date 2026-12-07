@@ -110,6 +110,13 @@
       font-size: 10px;
     }
 
+    .win-btn.edit-btn {
+      background: #000080;
+      color: #FFFFFF;
+      padding: 2px 6px;
+      font-size: 10px;
+    }
+
     .win-btn.active-tab {
       background: #000000;
       color: var(--term-green);
@@ -458,7 +465,7 @@
       .header-bar { padding: 8px; }
       .comic-header { font-size: 17px !important; }
       .win-btn { min-height: 36px; padding: 6px 10px; font-size: 12px; }
-      .win-btn.del-btn { min-height: 28px; padding: 3px 7px; font-size: 11px; }
+      .win-btn.del-btn, .win-btn.edit-btn { min-height: 28px; padding: 3px 7px; font-size: 11px; }
       .folder-item { min-height: 36px; padding: 8px; font-size: 12px; }
       input[type="text"], input[type="number"], input[type="password"], input[type="url"], select, textarea {
         font-size: 16px !important;
@@ -631,15 +638,18 @@
 
   </div>
 
-  <!-- MODAL 1: POST_REVIEW.EXE -->
+  <!-- MODAL 1: POST_REVIEW.EXE (SUPPORTS BOTH NEW REVIEWS & ADMIN FULL EDITING) -->
   <div class="modal-backdrop" id="postReviewModal">
     <div class="win-box modal-window">
-      <div class="win-titlebar">
+      <div class="win-titlebar" id="reviewModalTitlebar">
         <span>✍️ POST_REVIEW.EXE — MANUAL REVIEW + TRACKLIST SCORER</span>
         <button class="win-btn" onclick="closeModal('postReviewModal')">X</button>
       </div>
       <div class="win-inset">
         <form id="reviewForm" onsubmit="submitReview(event)">
+          <input type="hidden" id="editReviewId" value="" />
+          <input type="hidden" id="editOriginalReleaseId" value="" />
+
           <div class="form-grid-2">
             <div class="form-row">
               <label>ARTIST NAME (AUTO-NORMALIZED TO UPPERCASE):</label>
@@ -1095,7 +1105,7 @@
 
       const relId = makeReleaseId(normArtist, normRelease);
       const existingRel = state.releases.find(r => r.id === relId);
-      if (existingRel && existingRel.cover_64px) {
+      if (existingRel && existingRel.cover_64px && !document.getElementById("editReviewId").value) {
         previewEl.src = existingRel.cover_64px;
         hiddenEl.value = existingRel.cover_64px;
         document.getElementById("revTypeInput").value = existingRel.type || "ALBUM";
@@ -1476,7 +1486,7 @@
         badge.style.color = "#00FF00";
         el.innerHTML = `
           <div style="font-size:11px; color:#006400; font-weight:bold; margin-bottom:6px;">
-            ● ADMIN MODE ACTIVE
+            ● ADMIN MODE ACTIVE — Edit &amp; Delete unlocked.
           </div>
           <div style="margin-bottom:6px;">
             <label style="font-size:10px; font-weight:bold; display:block; margin-bottom:2px;">VERIFY ARTIST/PRODUCER HANDLE:</label>
@@ -1615,13 +1625,11 @@
        6. IG STORY SCORECARD GENERATOR (1080x1920 PNG RECEIPT)
        ========================================================================= */
     function generateStoryCard(options) {
-      // options: { artist, release, type, year, score, headline, favTrack, reviewer, coverSrc, tags }
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
       canvas.height = 1920;
       const ctx = canvas.getContext("2d");
 
-      // Black CRT scanline background
       ctx.fillStyle = "#000000";
       ctx.fillRect(0, 0, 1080, 1920);
       ctx.fillStyle = "rgba(255, 0, 0, 0.08)";
@@ -1629,7 +1637,6 @@
         ctx.fillRect(0, y, 1080, 3);
       }
 
-      // Outer Win98 Window Frame
       const wx = 70, wy = 180, ww = 940, wh = 1520;
       ctx.fillStyle = "#C0C0C0";
       ctx.fillRect(wx, wy, ww, wh);
@@ -1637,7 +1644,6 @@
       ctx.lineWidth = 6;
       ctx.strokeRect(wx, wy, ww, wh);
 
-      // Crimson Titlebar
       const grad = ctx.createLinearGradient(wx, wy, wx + ww, wy);
       grad.addColorStop(0, "#8B0000");
       grad.addColorStop(1, "#FF0000");
@@ -1648,12 +1654,10 @@
       ctx.font = "bold 30px monospace";
       ctx.fillText("PAK'S UNDERGROUND ARCHIVE // SCORECARD.EXE", wx + 28, wy + 52);
 
-      // Inner White Inset
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(wx + 24, wy + 96, ww - 48, wh - 120);
 
       const drawCardBody = (imgObj) => {
-        // Cover Art Frame
         const cx = 140, cy = 320, cs = 420;
         ctx.fillStyle = "#111111";
         ctx.fillRect(cx - 6, cy - 6, cs + 12, cs + 12);
@@ -1662,7 +1666,6 @@
           ctx.drawImage(imgObj, cx, cy, cs, cs);
         }
 
-        // Score Box on Right of Cover
         const sx = 610, sy = 320, sw = 330, sh = 420;
         ctx.fillStyle = "#000000";
         ctx.fillRect(sx, sy, sw, sh);
@@ -1683,7 +1686,6 @@
         ctx.font = "bold 24px monospace";
         ctx.fillText(`${options.type || "ALBUM"} // ${options.year || "2025"}`, sx + sw / 2, sy + 365);
 
-        // Artist & Album Title
         ctx.textAlign = "left";
         ctx.fillStyle = "#8B0000";
         ctx.font = "bold 40px monospace";
@@ -1693,11 +1695,9 @@
         ctx.font = "bold 54px monospace";
         ctx.fillText(String(options.release || "").slice(0, 22), 140, 895);
 
-        // Divider
         ctx.fillStyle = "#808080";
         ctx.fillRect(140, 930, 800, 4);
 
-        // Tags if present
         let cursorY = 985;
         if (options.tags) {
           ctx.fillStyle = "#000000";
@@ -1708,7 +1708,6 @@
           cursorY += 75;
         }
 
-        // Review Headline / Verdict
         if (options.headline) {
           ctx.fillStyle = "#8B0000";
           ctx.font = "bold 32px monospace";
@@ -1736,7 +1735,6 @@
           }
         }
 
-        // Standout Track
         if (options.favTrack) {
           ctx.fillStyle = "#006400";
           ctx.font = "bold 30px monospace";
@@ -1744,7 +1742,6 @@
           cursorY += 65;
         }
 
-        // Footer Receipt Stamp
         ctx.fillStyle = "#111111";
         ctx.fillRect(140, 1450, 800, 175);
         ctx.strokeStyle = "#FF0000";
@@ -1908,14 +1905,25 @@
     }
 
     /* =========================================================================
-       8. MANUAL REVIEW SUBMISSION
+       8. POST REVIEW & ADMIN FULL REVIEW EDITOR
        ========================================================================= */
     function openPostReviewModal(presetArtist = "", presetRelease = "") {
+      document.getElementById("editReviewId").value = "";
+      document.getElementById("editOriginalReleaseId").value = "";
+      document.getElementById("reviewModalTitlebar").querySelector("span").textContent = "✍️ POST_REVIEW.EXE — MANUAL REVIEW + TRACKLIST SCORER";
+      document.getElementById("revSubmitBtn").textContent = "POST REVIEW TO COMMUNITY";
+
       document.getElementById("revArtistInput").value = presetArtist;
       document.getElementById("revReleaseInput").value = presetRelease;
+      document.getElementById("revTypeInput").value = "ALBUM";
+      document.getElementById("revYearInput").value = 2025;
+      document.getElementById("revScoreInput").value = 88;
       document.getElementById("revCoverUrlPaste").value = "";
       document.getElementById("revCoverData").value = "";
       document.getElementById("revTagsInput").value = "";
+      document.getElementById("revFavTrackInput").value = "";
+      document.getElementById("revHeadlineInput").value = "";
+      document.getElementById("revBodyInput").value = "";
       document.getElementById("trackRatingInputsList").innerHTML = "";
       document.getElementById("coverCandidatesRow").innerHTML = "";
       document.getElementById("revCoverPreview").src = makePixelCover(presetRelease || "COVER");
@@ -1927,14 +1935,57 @@
       }
     }
 
+    function openAdminEditReviewModal(reviewId) {
+      if (!state.adminPin) {
+        alert("Unlock ADMIN_MOD.EXE first.");
+        return;
+      }
+      const rev = state.reviews.find(r => r.id === reviewId);
+      if (!rev) return;
+      const rel = state.releases.find(r => r.id === rev.release_id) || { id: "", title: "", type: "ALBUM", year: 2025, cover_64px: "" };
+      const artist = getArtistById(rel.artist_id);
+
+      document.getElementById("editReviewId").value = rev.id;
+      document.getElementById("editOriginalReleaseId").value = rel.id;
+      document.getElementById("reviewModalTitlebar").querySelector("span").textContent = `🛠️ ADMIN EDIT_REVIEW.EXE — @${rev.user_handle}`;
+      document.getElementById("revSubmitBtn").textContent = "SAVE ADMIN CHANGES";
+
+      document.getElementById("revArtistInput").value = artist.name !== "UNKNOWN" ? artist.name : "";
+      document.getElementById("revReleaseInput").value = rel.title || "";
+      document.getElementById("revTypeInput").value = rel.type || "ALBUM";
+      document.getElementById("revYearInput").value = rel.year || 2025;
+      document.getElementById("revScoreInput").value = rev.score;
+      document.getElementById("revCoverUrlPaste").value = (rel.cover_64px && rel.cover_64px.startsWith("http")) ? rel.cover_64px : "";
+      document.getElementById("revCoverData").value = rel.cover_64px || "";
+      document.getElementById("revCoverPreview").src = rel.cover_64px || makePixelCover(rel.title || "COVER");
+      document.getElementById("revCoverStatus").style.color = "#000080";
+      document.getElementById("revCoverStatus").textContent = "[EDITING CURRENT COVER — SEARCH, PASTE URL, OR UPLOAD NEW]";
+      document.getElementById("coverCandidatesRow").innerHTML = "";
+
+      document.getElementById("revTagsInput").value = rev.tags || "";
+      document.getElementById("revFavTrackInput").value = rev.fav_track || "";
+      document.getElementById("revHeadlineInput").value = rev.headline || "";
+      document.getElementById("revBodyInput").value = rev.body || "";
+
+      document.getElementById("trackRatingInputsList").innerHTML = "";
+      (rev.track_ratings || []).forEach(tr => addTrackRatingRow(tr.title, tr.score));
+
+      openModal("postReviewModal");
+    }
+
     async function submitReview(e) {
       e.preventDefault();
       const btn = document.getElementById("revSubmitBtn");
+      const editRevId = document.getElementById("editReviewId").value;
+      const origRelId = document.getElementById("editOriginalReleaseId").value;
+
       btn.disabled = true;
-      btn.textContent = "SAVING TO CLOUD...";
+      btn.textContent = editRevId ? "SAVING ADMIN EDITS..." : "SAVING TO CLOUD...";
 
       const rawArtist = document.getElementById("revArtistInput").value;
       const rawRelease = document.getElementById("revReleaseInput").value;
+      const normArtist = normalizeArtistName(rawArtist);
+      const normRelease = normalizeReleaseTitle(rawRelease);
       const type = document.getElementById("revTypeInput").value;
       const year = Number(document.getElementById("revYearInput").value);
       const score = Math.min(100, Math.max(0, Number(document.getElementById("revScoreInput").value)));
@@ -1946,8 +1997,91 @@
 
       const pastedUrl = document.getElementById("revCoverUrlPaste").value.trim();
       const hiddenCover = document.getElementById("revCoverData").value;
-      const cover64 = pastedUrl || hiddenCover || makePixelCover(normalizeReleaseTitle(rawRelease));
+      const cover64 = pastedUrl || hiddenCover || makePixelCover(normRelease);
 
+      // ADMIN EDIT FLOW
+      if (editRevId) {
+        const newArtId = makeArtistId(normArtist);
+        const newRelId = makeReleaseId(normArtist, normRelease);
+
+        if (window.sb) {
+          const { error } = await window.sb.rpc("admin_edit_review", {
+            target_review_id: editRevId,
+            target_release_id: origRelId,
+            new_artist_id: newArtId,
+            new_artist_name: normArtist,
+            new_release_id: newRelId,
+            new_release_title: normRelease,
+            new_release_type: type,
+            new_release_year: year,
+            new_cover_64px: cover64,
+            new_score: score,
+            new_tags: tags,
+            new_fav_track: favTrack,
+            new_headline: headline,
+            new_body: body,
+            new_track_ratings: trackRatings,
+            admin_pin: state.adminPin
+          });
+
+          if (error) {
+            alert("Admin Edit Failed: " + error.message);
+            if (error.message.includes("Invalid Admin PIN")) lockAdminMode();
+            btn.disabled = false;
+            btn.textContent = "SAVE ADMIN CHANGES";
+            return;
+          }
+        }
+
+        // Update local state immediately
+        if (!state.artists.find(a => a.id === newArtId)) {
+          state.artists.push({ id: newArtId, name: normArtist });
+        }
+        let targetRel = state.releases.find(r => r.id === newRelId);
+        if (!targetRel) {
+          targetRel = {
+            id: newRelId,
+            artist_id: newArtId,
+            title: normRelease,
+            type,
+            year,
+            cover_64px: cover64
+          };
+          state.releases.push(targetRel);
+        } else {
+          targetRel.artist_id = newArtId;
+          targetRel.title = normRelease;
+          targetRel.type = type;
+          targetRel.year = year;
+          targetRel.cover_64px = cover64;
+        }
+
+        const targetRev = state.reviews.find(r => r.id === editRevId);
+        if (targetRev) {
+          targetRev.release_id = newRelId;
+          targetRev.score = score;
+          targetRev.tags = tags;
+          targetRev.fav_track = favTrack;
+          targetRev.track_ratings = trackRatings;
+          targetRev.headline = headline;
+          targetRev.body = body;
+        }
+
+        if (origRelId && origRelId !== newRelId) {
+          const stillUsed = state.reviews.some(r => r.release_id === origRelId);
+          if (!stillUsed) {
+            state.releases = state.releases.filter(r => r.id !== origRelId);
+          }
+        }
+
+        cacheLocal();
+        btn.disabled = false;
+        closeModal("postReviewModal");
+        switchView("release", newRelId);
+        return;
+      }
+
+      // NORMAL NEW REVIEW FLOW
       const { release } = await ensureCanonicalRelease(rawArtist, rawRelease, type, year, cover64);
       const mySecret = getCurrentOwnerSecret();
 
@@ -1980,11 +2114,6 @@
       cacheLocal();
       btn.disabled = false;
       btn.textContent = "POST REVIEW TO COMMUNITY";
-      document.getElementById("revFavTrackInput").value = "";
-      document.getElementById("revHeadlineInput").value = "";
-      document.getElementById("revBodyInput").value = "";
-      document.getElementById("revTagsInput").value = "";
-      document.getElementById("trackRatingInputsList").innerHTML = "";
       closeModal("postReviewModal");
       switchView("release", release.id);
     }
@@ -2414,6 +2543,7 @@
                   <div style="display:flex; align-items:center; gap:6px;">
                     ${renderScoreBadge(rev.score)}
                     <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openStoryCardForReview('${rev.id}')">📱 STORY</button>
+                    ${state.adminPin ? `<button class="win-btn edit-btn" onclick="openAdminEditReviewModal('${rev.id}')">[EDIT]</button>` : ""}
                     ${canUserDelete(rev.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('reviews', '${rev.id}', '${rev.owner_secret || ""}')">[DEL]</button>` : ""}
                   </div>
                 </div>
@@ -2657,6 +2787,7 @@
               <div style="display:flex; align-items:center; gap:6px;">
                 ${renderScoreBadge(rev.score)}
                 <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openStoryCardForReview('${rev.id}')">📱 STORY</button>
+                ${state.adminPin ? `<button class="win-btn edit-btn" onclick="openAdminEditReviewModal('${rev.id}')">[EDIT]</button>` : ""}
                 ${canUserDelete(rev.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('reviews', '${rev.id}', '${rev.owner_secret || ""}')">[DEL]</button>` : ""}
               </div>
             </div>
