@@ -103,6 +103,13 @@
       color: #FFFFFF;
     }
 
+    .win-btn.del-btn {
+      background: #000000;
+      color: #FF4444;
+      padding: 2px 6px;
+      font-size: 10px;
+    }
+
     .win-btn.active-tab {
       background: #000000;
       color: var(--term-green);
@@ -335,6 +342,7 @@
     }
     .form-row input[type="text"],
     .form-row input[type="number"],
+    .form-row input[type="password"],
     .form-row select,
     .form-row textarea {
       width: 100%;
@@ -409,8 +417,9 @@
       .header-bar { padding: 8px; }
       .comic-header { font-size: 17px !important; }
       .win-btn { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+      .win-btn.del-btn { min-height: 28px; padding: 3px 7px; font-size: 11px; }
       .folder-item { min-height: 36px; padding: 8px; font-size: 12px; }
-      input[type="text"], input[type="number"], select, textarea {
+      input[type="text"], input[type="number"], input[type="password"], select, textarea {
         font-size: 16px !important;
         min-height: 38px;
       }
@@ -428,7 +437,7 @@
   <!-- TOP MARQUEE -->
   <div class="top-marquee">
     <marquee scrollamount="5">
-      *** PAK'S UNDERGROUND ARCHIVE *** LIVE COMMUNITY DATABASE // CROSS-DEVICE SYNC // CASE-NORMALIZED ARTISTS // ARTIST &amp; ALBUM FORUMS // RATE_MY_MUSIC.EXE ***
+      *** PAK'S UNDERGROUND ARCHIVE *** LIVE COMMUNITY DATABASE // UNIQUE HANDLES // CROSS-DEVICE SYNC // CASE-NORMALIZED ARTISTS // ARTIST &amp; ALBUM FORUMS // RATE_MY_MUSIC.EXE ***
     </marquee>
   </div>
 
@@ -456,7 +465,7 @@
     </div>
     <div style="text-align:right;">
       <div style="font-size:10px; color:#00FF00; margin-bottom:2px;">ARCHIVE_HITS:</div>
-      <div class="led-counter">0 :/</div>
+      <div class="led-counter" id="hitCounterDisplay">0,000,000</div>
     </div>
   </div>
 
@@ -492,7 +501,7 @@
           <span>★</span>
         </div>
         <div style="background:#000000; color:#FFFFFF; padding:8px; text-align:center; border:2px inset #808080;">
-          <div class="blink" style="color:#FF0000; font-weight:bold; font-size:12px;">★ PAK'S PUNCHING PLAYLIST ★</div>
+          <div class="blink" style="color:#FF0000; font-weight:bold; font-size:12px;">★PAK'S PUNCHING PLAYLIST★</div>
           <div style="font-size:10px; color:#00FF00; margin:4px 0 8px 0;">CURATED UNDERGROUND ROTATION</div>
           <a href="https://on.soundcloud.com/7X8Gn0lQ8CZ6msMg8n" target="_blank" class="win-btn red" style="display:block; text-decoration:none; width:100%;">
             ▶ OPEN ON SOUNDCLOUD ↗
@@ -540,7 +549,7 @@
       <div class="win-box">
         <div class="win-titlebar navy">
           <span>👤 USER_AUTH.EXE</span>
-          <span>[48x48_PFP]</span>
+          <span>[UNIQUE_ID]</span>
         </div>
         <div class="win-inset" id="authPanel"></div>
       </div>
@@ -564,6 +573,15 @@
           <span>OK</span>
         </div>
         <div class="win-inset" id="sysStatsBox" style="font-size:11px; line-height:1.6;"></div>
+      </div>
+
+      <!-- ADMIN MODERATION PANEL -->
+      <div class="win-box">
+        <div class="win-titlebar" style="background:linear-gradient(90deg, #000000, #404040);">
+          <span>🛡️ ADMIN_MOD.EXE</span>
+          <span>[LOCKED]</span>
+        </div>
+        <div class="win-inset" id="adminPanel"></div>
       </div>
     </div>
 
@@ -776,7 +794,7 @@
     }
 
     /* =========================================================================
-       1. NORMALIZATION HELPERS
+       1. NORMALIZATION & SECRET TOKEN HELPERS
        ========================================================================= */
     function normalizeArtistName(raw) {
       return String(raw || "").trim().replace(/\s+/g, " ").toUpperCase();
@@ -800,6 +818,21 @@
 
     function makeReleaseId(artistName, releaseTitle) {
       return "rel_" + slugify(normalizeArtistName(artistName)) + "__" + slugify(normalizeReleaseTitle(releaseTitle));
+    }
+
+    function generateOwnerSecret() {
+      const arr = new Uint8Array(16);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function getDeviceSecret() {
+      let s = localStorage.getItem("pak_device_owner_secret_v1");
+      if (!s) {
+        s = generateOwnerSecret();
+        localStorage.setItem("pak_device_owner_secret_v1", s);
+      }
+      return s;
     }
 
     /* =========================================================================
@@ -1009,7 +1042,7 @@
     }
 
     /* =========================================================================
-       3. CLOUD SYNC ENGINE (SUPABASE) + LOCAL CACHE FALLBACK
+       3. CLOUD SYNC ENGINE (SUPABASE) + REAL HIT COUNTER
        ========================================================================= */
     const LOCAL_KEYS = {
       ARTISTS: "pak_cloud_cache_artists",
@@ -1017,8 +1050,8 @@
       REVIEWS: "pak_cloud_cache_reviews",
       FORUMS: "pak_cloud_cache_forums",
       RMM: "pak_cloud_cache_rmm",
-      USER: "pak_local_session_user",
-      USERS_DB: "pak_local_session_users_db"
+      USER: "pak_local_session_user_v2",
+      ADMIN_PIN: "pak_admin_session_pin_v1"
     };
 
     let state = {
@@ -1028,7 +1061,8 @@
       forums: JSON.parse(localStorage.getItem(LOCAL_KEYS.FORUMS)) || [],
       rmmTracks: JSON.parse(localStorage.getItem(LOCAL_KEYS.RMM)) || [],
       currentUser: JSON.parse(localStorage.getItem(LOCAL_KEYS.USER)) || null,
-      usersDb: JSON.parse(localStorage.getItem(LOCAL_KEYS.USERS_DB)) || {},
+      adminPin: sessionStorage.getItem(LOCAL_KEYS.ADMIN_PIN) || "",
+      hits: 0,
       currentView: "charts",
       selectedReleaseId: null,
       selectedArtistId: null,
@@ -1043,9 +1077,34 @@
         localStorage.setItem(LOCAL_KEYS.FORUMS, JSON.stringify(state.forums));
         localStorage.setItem(LOCAL_KEYS.RMM, JSON.stringify(state.rmmTracks));
         localStorage.setItem(LOCAL_KEYS.USER, JSON.stringify(state.currentUser));
-        localStorage.setItem(LOCAL_KEYS.USERS_DB, JSON.stringify(state.usersDb));
       } catch (e) {}
       updateStatsAndSidebars();
+    }
+
+    function renderHitCounter(num) {
+      const n = Number(num) || 0;
+      document.getElementById("hitCounterDisplay").textContent = n.toLocaleString("en-US").padStart(9, "0");
+    }
+
+    async function recordAndLoadHits() {
+      if (!window.sb) return;
+      try {
+        const alreadyCounted = sessionStorage.getItem("pak_hit_counted_session");
+        if (!alreadyCounted) {
+          const { data, error } = await window.sb.rpc("increment_hits");
+          if (!error && data !== null) {
+            sessionStorage.setItem("pak_hit_counted_session", "1");
+            state.hits = Number(data);
+            renderHitCounter(state.hits);
+            return;
+          }
+        }
+        const { data: row } = await window.sb.from("site_stats").select("hits").eq("id", "main").single();
+        if (row) {
+          state.hits = Number(row.hits);
+          renderHitCounter(state.hits);
+        }
+      } catch (e) {}
     }
 
     async function syncFromCloud() {
@@ -1132,8 +1191,18 @@
     }
 
     /* =========================================================================
-       4. USER AUTH & 48x48 CRUSHED PFP
+       4. GLOBALLY UNIQUE HANDLES & AUTH (INDIVIDUALISM ENFORCED IN SUPABASE)
        ========================================================================= */
+    function getCurrentOwnerSecret() {
+      return state.currentUser ? state.currentUser.ownerSecret : getDeviceSecret();
+    }
+
+    function canUserDelete(itemOwnerSecret) {
+      if (state.adminPin) return true;
+      if (!itemOwnerSecret) return false;
+      return itemOwnerSecret === getCurrentOwnerSecret();
+    }
+
     function renderAuthPanel() {
       const el = document.getElementById("authPanel");
       if (state.currentUser) {
@@ -1142,7 +1211,7 @@
             <img src="${state.currentUser.pfp}" class="pfp-48" alt="PFP" />
             <div>
               <div style="font-weight:bold; color:#8B0000;">@${escapeHtml(state.currentUser.handle)}</div>
-              <div style="font-size:10px; color:#008000;">STATUS: ONLINE</div>
+              <div style="font-size:10px; color:#008000;">VERIFIED UNIQUE HANDLE</div>
             </div>
           </div>
           <label style="font-size:10px; font-weight:bold; display:block; margin-bottom:2px;">SWAP PFP (48×48 CRUSH):</label>
@@ -1152,45 +1221,117 @@
       } else {
         el.innerHTML = `
           <div style="font-size:10px; margin-bottom:6px; color:#404040;">
-            Create an account to attach your 48×48 crushed PFP to reviews &amp; forum posts.
+            Claim a unique handle. Once taken, no one else can use your name.
           </div>
-          <input type="text" id="authHandleInput" placeholder="Handle (e.g. lil_pak)" style="width:100%; margin-bottom:6px; padding:5px; font-family:inherit; font-size:12px;" />
+          <input type="text" id="authHandleInput" placeholder="Unique handle (e.g. lil_pak)" style="width:100%; margin-bottom:6px; padding:5px; font-family:inherit; font-size:12px;" />
           <label style="font-size:10px; font-weight:bold; display:block;">PFP (AUTO-CRUSHED 48×48):</label>
           <input type="file" id="authPfpInput" accept="image/*" style="width:100%; font-size:11px; margin-bottom:6px;" />
-          <button class="win-btn red" style="width:100%;" onclick="loginOrRegister()">LOGIN / REGISTER</button>
+          <button class="win-btn red" id="authSubmitBtn" style="width:100%;" onclick="loginOrRegister()">CLAIM HANDLE / LOGIN</button>
         `;
       }
     }
 
-    function loginOrRegister() {
+    async function loginOrRegister() {
       const rawHandle = document.getElementById("authHandleInput").value.trim().replace(/^@/, "");
       if (!rawHandle) return alert("Enter a handle first.");
-      const fileInput = document.getElementById("authPfpInput");
+      if (!/^[a-zA-Z0-9_.-]{2,24}$/.test(rawHandle)) {
+        return alert("Handle must be 2-24 characters (letters, numbers, _, ., -).");
+      }
 
-      const finishLogin = (pfpData) => {
-        const existing = state.usersDb[rawHandle.toLowerCase()];
-        const userObj = {
-          handle: rawHandle,
-          pfp: pfpData || (existing && existing.pfp) || makePixelCover(rawHandle)
-        };
-        state.usersDb[rawHandle.toLowerCase()] = userObj;
-        state.currentUser = userObj;
+      const handleLower = rawHandle.toLowerCase();
+      const fileInput = document.getElementById("authPfpInput");
+      const btn = document.getElementById("authSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "CHECKING HANDLE...";
+
+      const finishClaim = async (pfpData) => {
+        const mySecret = getDeviceSecret();
+
+        if (window.sb) {
+          const { data: existingProfile, error: fetchErr } = await window.sb
+            .from("profiles")
+            .select("*")
+            .eq("handle_lower", handleLower)
+            .maybeSingle();
+
+          if (fetchErr) {
+            alert("Handle check failed: " + fetchErr.message);
+            btn.disabled = false;
+            btn.textContent = "CLAIM HANDLE / LOGIN";
+            return;
+          }
+
+          if (existingProfile) {
+            if (existingProfile.owner_secret !== mySecret) {
+              alert(`Handle "@${existingProfile.handle_display}" is already claimed by another user! Pick a unique handle to preserve individualism.`);
+              btn.disabled = false;
+              btn.textContent = "CLAIM HANDLE / LOGIN";
+              return;
+            }
+            // Same device reclaiming its own handle
+            const updatedPfp = pfpData || existingProfile.pfp || makePixelCover(rawHandle);
+            if (pfpData) {
+              await window.sb.from("profiles").update({ pfp: updatedPfp }).eq("handle_lower", handleLower);
+            }
+            state.currentUser = {
+              handle: existingProfile.handle_display,
+              handleLower,
+              pfp: updatedPfp,
+              ownerSecret: mySecret
+            };
+          } else {
+            const finalPfp = pfpData || makePixelCover(rawHandle);
+            const { error: insErr } = await window.sb.from("profiles").insert({
+              handle_lower: handleLower,
+              handle_display: rawHandle,
+              pfp: finalPfp,
+              owner_secret: mySecret
+            });
+            if (insErr) {
+              alert(`Handle "@${rawHandle}" is already taken! Pick another handle.`);
+              btn.disabled = false;
+              btn.textContent = "CLAIM HANDLE / LOGIN";
+              return;
+            }
+            state.currentUser = {
+              handle: rawHandle,
+              handleLower,
+              pfp: finalPfp,
+              ownerSecret: mySecret
+            };
+          }
+        } else {
+          state.currentUser = {
+            handle: rawHandle,
+            handleLower,
+            pfp: pfpData || makePixelCover(rawHandle),
+            ownerSecret: mySecret
+          };
+        }
+
         cacheLocal();
         renderAuthPanel();
+        renderCurrentView();
       };
 
       if (fileInput.files && fileInput.files[0]) {
-        crushImageFile(fileInput.files[0], 48, 0.25, finishLogin);
+        crushImageFile(fileInput.files[0], 48, 0.25, finishClaim);
       } else {
-        finishLogin(null);
+        await finishClaim(null);
       }
     }
 
     function updateUserPfp(input) {
       if (!input.files || !input.files[0] || !state.currentUser) return;
-      crushImageFile(input.files[0], 48, 0.25, (dataUrl) => {
+      crushImageFile(input.files[0], 48, 0.25, async (dataUrl) => {
         state.currentUser.pfp = dataUrl;
-        state.usersDb[state.currentUser.handle.toLowerCase()] = state.currentUser;
+        if (window.sb && state.currentUser.handleLower) {
+          await window.sb
+            .from("profiles")
+            .update({ pfp: dataUrl })
+            .eq("handle_lower", state.currentUser.handleLower)
+            .eq("owner_secret", state.currentUser.ownerSecret);
+        }
         cacheLocal();
         renderAuthPanel();
         renderCurrentView();
@@ -1201,10 +1342,119 @@
       state.currentUser = null;
       cacheLocal();
       renderAuthPanel();
+      renderCurrentView();
     }
 
     /* =========================================================================
-       5. MANUAL REVIEW SUBMISSION (PUSHES TO SUPABASE CLOUD WITH ERROR CHECK)
+       5. ADMIN MODERATION & SELF-DELETION ENGINE
+       ========================================================================= */
+    function renderAdminPanel() {
+      const el = document.getElementById("adminPanel");
+      if (state.adminPin) {
+        el.innerHTML = `
+          <div style="font-size:11px; color:#006400; font-weight:bold; margin-bottom:6px;">
+            ● ADMIN MODE ACTIVE — Delete buttons unlocked on all posts.
+          </div>
+          <button class="win-btn" style="width:100%;" onclick="lockAdminMode()">LOCK ADMIN MODE</button>
+        `;
+      } else {
+        el.innerHTML = `
+          <div style="font-size:10px; color:#404040; margin-bottom:4px;">
+            Site owner moderation login:
+          </div>
+          <div style="display:flex; gap:4px;">
+            <input type="password" id="adminPinInput" placeholder="Admin PIN..." style="flex:1; padding:4px; font-size:11px;" />
+            <button class="win-btn red" onclick="unlockAdminMode()">UNLOCK</button>
+          </div>
+        `;
+      }
+    }
+
+    function unlockAdminMode() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (!pin) return;
+      state.adminPin = pin;
+      sessionStorage.setItem(LOCAL_KEYS.ADMIN_PIN, pin);
+      renderAdminPanel();
+      renderCurrentView();
+    }
+
+    function lockAdminMode() {
+      state.adminPin = "";
+      sessionStorage.removeItem(LOCAL_KEYS.ADMIN_PIN);
+      renderAdminPanel();
+      renderCurrentView();
+    }
+
+    async function deleteItem(table, id, ownerSecret) {
+      if (!confirm("Delete this post permanently?")) return;
+
+      if (window.sb) {
+        if (state.adminPin) {
+          const { error } = await window.sb.rpc("admin_delete_item", {
+            target_table: table,
+            target_id: id,
+            admin_pin: state.adminPin
+          });
+          if (error) {
+            alert("Admin Delete Failed: " + error.message);
+            if (error.message.includes("Invalid Admin PIN")) lockAdminMode();
+            return;
+          }
+        } else {
+          const { data, error } = await window.sb.rpc("user_delete_item", {
+            target_table: table,
+            target_id: id,
+            user_secret: ownerSecret || getCurrentOwnerSecret()
+          });
+          if (error || !data) {
+            alert("Delete failed: You can only delete your own posts.");
+            return;
+          }
+        }
+      }
+
+      if (table === "reviews") {
+        state.reviews = state.reviews.filter(r => r.id !== id);
+      } else if (table === "forums") {
+        state.forums = state.forums.filter(f => f.id !== id);
+        closeModal("threadViewerModal");
+      } else if (table === "rmm_tracks") {
+        state.rmmTracks = state.rmmTracks.filter(t => t.id !== id);
+      } else if (table === "releases") {
+        state.reviews = state.reviews.filter(r => r.release_id !== id);
+        state.releases = state.releases.filter(r => r.id !== id);
+        switchView("charts");
+      }
+
+      cacheLocal();
+      renderCurrentView();
+    }
+
+    async function deleteForumReply(threadId, replyId) {
+      if (!confirm("Delete this reply?")) return;
+      const thr = state.forums.find(t => t.id === threadId);
+      if (!thr) return;
+
+      const targetRep = (thr.replies || []).find(r => r.id === replyId);
+      if (!targetRep) return;
+
+      if (!canUserDelete(targetRep.ownerSecret)) {
+        alert("You can only delete your own replies.");
+        return;
+      }
+
+      thr.replies = (thr.replies || []).filter(r => r.id !== replyId);
+      if (window.sb) {
+        await window.sb.from("forums").update({ replies: thr.replies }).eq("id", thr.id);
+      }
+      cacheLocal();
+      openThreadViewer(threadId);
+      if (state.currentView === "forums") renderCurrentView();
+    }
+
+    /* =========================================================================
+       6. MANUAL REVIEW SUBMISSION
        ========================================================================= */
     function openPostReviewModal(presetArtist = "", presetRelease = "") {
       document.getElementById("revArtistInput").value = presetArtist;
@@ -1241,12 +1491,14 @@
       const cover64 = pastedUrl || hiddenCover || makePixelCover(normalizeReleaseTitle(rawRelease));
 
       const { release } = await ensureCanonicalRelease(rawArtist, rawRelease, type, year, cover64);
+      const mySecret = getCurrentOwnerSecret();
 
       const newRev = {
         id: "rev_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         release_id: release.id,
-        user_handle: state.currentUser ? state.currentUser.handle : "anon_guest",
-        user_pfp: state.currentUser ? state.currentUser.pfp : makePixelCover("anon"),
+        user_handle: state.currentUser ? state.currentUser.handle : "anon_" + mySecret.slice(0, 4),
+        user_pfp: state.currentUser ? state.currentUser.pfp : makePixelCover(mySecret),
+        owner_secret: mySecret,
         score,
         fav_track: favTrack,
         headline,
@@ -1276,7 +1528,7 @@
     }
 
     /* =========================================================================
-       6. ARTIST & ALBUM FORUMS
+       7. ARTIST & ALBUM FORUMS
        ========================================================================= */
     function openNewThreadModal(presetType = "ARTIST", presetArtist = "", presetRelease = "") {
       document.getElementById("forumTargetType").value = presetType;
@@ -1309,8 +1561,9 @@
         targetId = release.id;
       }
 
-      const author = state.currentUser ? state.currentUser.handle : "anon_user";
-      const authorPfp = state.currentUser ? state.currentUser.pfp : makePixelCover("anon");
+      const mySecret = getCurrentOwnerSecret();
+      const author = state.currentUser ? state.currentUser.handle : "anon_" + mySecret.slice(0, 4);
+      const authorPfp = state.currentUser ? state.currentUser.pfp : makePixelCover(mySecret);
       const nowStr = new Date().toLocaleString();
 
       const thread = {
@@ -1320,12 +1573,14 @@
         title,
         author,
         author_pfp: authorPfp,
+        owner_secret: mySecret,
         created_at: nowStr,
         replies: [
           {
             id: "rep_" + Date.now(),
             author,
             authorPfp,
+            ownerSecret: mySecret,
             body,
             createdAt: nowStr
           }
@@ -1372,23 +1627,34 @@
       const thr = state.forums.find(t => t.id === threadId);
       if (!thr) return;
 
-      const repliesHtml = (thr.replies || []).map((rep, idx) => `
-        <div class="win-box" style="margin-bottom:8px;">
-          <div style="background:#D4D0C8; padding:3px 6px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #808080; font-size:10px;">
-            <div style="display:flex; align-items:center; gap:6px;">
-              <img src="${rep.authorPfp || makePixelCover(rep.author)}" style="width:24px; height:24px; border:1px solid #000;" />
-              <strong>@${escapeHtml(rep.author)}</strong>
+      const canDelThread = canUserDelete(thr.owner_secret);
+
+      const repliesHtml = (thr.replies || []).map((rep, idx) => {
+        const canDelRep = canUserDelete(rep.ownerSecret);
+        return `
+          <div class="win-box" style="margin-bottom:8px;">
+            <div style="background:#D4D0C8; padding:3px 6px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #808080; font-size:10px;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <img src="${rep.authorPfp || makePixelCover(rep.author)}" style="width:24px; height:24px; border:1px solid #000;" />
+                <strong>@${escapeHtml(rep.author)}</strong>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span>#${idx + 1} // ${rep.createdAt}</span>
+                ${canDelRep ? `<button class="win-btn del-btn" onclick="deleteForumReply('${thr.id}', '${rep.id}')">[DEL]</button>` : ""}
+              </div>
             </div>
-            <span>#${idx + 1} // ${rep.createdAt}</span>
+            <div style="padding:8px; background:#FFFFFF; white-space:pre-wrap; line-height:1.4;">${escapeHtml(rep.body)}</div>
           </div>
-          <div style="padding:8px; background:#FFFFFF; white-space:pre-wrap; line-height:1.4;">${escapeHtml(rep.body)}</div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       document.getElementById("threadViewerContent").innerHTML = `
-        <div style="margin-bottom:8px;">
-          ${getForumTopicBadge(thr)}
-          <h3 class="comic-header" style="font-size:17px; margin-top:4px;">${escapeHtml(thr.title)}</h3>
+        <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            ${getForumTopicBadge(thr)}
+            <h3 class="comic-header" style="font-size:17px; margin-top:4px;">${escapeHtml(thr.title)}</h3>
+          </div>
+          ${canDelThread ? `<button class="win-btn del-btn" onclick="deleteItem('forums', '${thr.id}', '${thr.owner_secret || ""}')">[DELETE THREAD]</button>` : ""}
         </div>
         <div style="max-height:300px; overflow-y:auto; margin-bottom:10px;">
           ${repliesHtml}
@@ -1415,11 +1681,13 @@
       const body = document.getElementById("forumReplyInput").value.trim();
       if (!body) return;
 
+      const mySecret = getCurrentOwnerSecret();
       thr.replies = thr.replies || [];
       thr.replies.push({
         id: "rep_" + Date.now(),
-        author: state.currentUser ? state.currentUser.handle : "anon_user",
-        authorPfp: state.currentUser ? state.currentUser.pfp : makePixelCover("anon"),
+        author: state.currentUser ? state.currentUser.handle : "anon_" + mySecret.slice(0, 4),
+        authorPfp: state.currentUser ? state.currentUser.pfp : makePixelCover(mySecret),
+        ownerSecret: mySecret,
         body,
         createdAt: new Date().toLocaleString()
       });
@@ -1435,7 +1703,7 @@
     }
 
     /* =========================================================================
-       7. VIEWS: CHARTS, FORUMS, REVIEWS, RELEASE DOSSIER, ARTIST PROFILE, RMM
+       8. VIEWS: CHARTS, FORUMS, REVIEWS, RELEASE DOSSIER, ARTIST PROFILE, RMM
        ========================================================================= */
     function getArtistById(id) {
       return state.artists.find(a => a.id === id) || { id, name: "UNKNOWN" };
@@ -1579,6 +1847,7 @@
             <td style="white-space:nowrap;">
               <button class="win-btn" onclick="openPostReviewModal('${escapeHtml(item.artist.name)}', '${escapeHtml(item.rel.title)}')">RATE</button>
               <button class="win-btn" onclick="openNewThreadModal('RELEASE', '${escapeHtml(item.artist.name)}', '${escapeHtml(item.rel.title)}')">FORUM (${forumCount})</button>
+              ${state.adminPin ? `<button class="win-btn del-btn" onclick="deleteItem('releases', '${item.rel.id}', '')">[DEL]</button>` : ""}
             </td>
           </tr>
         `;
@@ -1602,7 +1871,10 @@
                 <button class="link-btn" onclick="openThreadViewer('${f.id}')">${escapeHtml(f.title)}</button>
                 <span style="font-size:10px; color:#404040;"> — started by @${escapeHtml(f.author)}</span>
               </div>
-              <span class="tag-pill">${(f.replies || []).length} POSTS</span>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <span class="tag-pill">${(f.replies || []).length} POSTS</span>
+                ${canUserDelete(f.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('forums', '${f.id}', '${f.owner_secret || ""}')">[DEL]</button>` : ""}
+              </div>
             </div>
           `).join("")
         : `<div style="padding:8px; font-size:11px; color:#606060;">No album forum threads yet. Tap "+ START ALBUM FORUM" above!</div>`;
@@ -1618,7 +1890,10 @@
                     <div style="font-size:10px; color:#404040;">${rev.date}</div>
                   </div>
                 </div>
-                <div>${renderScoreBadge(rev.score)}</div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  ${renderScoreBadge(rev.score)}
+                  ${canUserDelete(rev.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('reviews', '${rev.id}', '${rev.owner_secret || ""}')">[DEL]</button>` : ""}
+                </div>
               </div>
               <div style="padding:8px; background:#FFFFFF;">
                 <div style="font-weight:bold; color:#8B0000; margin-bottom:4px;">"${escapeHtml(rev.headline)}"</div>
@@ -1631,7 +1906,10 @@
 
       container.innerHTML = `
         <div style="padding:10px;">
-          <button class="win-btn" onclick="switchView('charts')" style="margin-bottom:10px;">← BACK TO CHARTS.XLS</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <button class="win-btn" onclick="switchView('charts')">← BACK TO CHARTS.XLS</button>
+            ${state.adminPin ? `<button class="win-btn del-btn" onclick="deleteItem('releases', '${rel.id}', '')">[ADMIN: DELETE ALBUM]</button>` : ""}
+          </div>
 
           <div class="dossier-hero">
             <img src="${rel.cover_64px || makePixelCover(rel.title)}" onerror="this.src=makePixelCover('${escapeHtml(rel.title).replace(/'/g, "")}')" style="width:96px; height:96px; border:2px solid #FFFFFF; object-fit:cover; image-rendering:pixelated; filter:contrast(1.2);" />
@@ -1692,7 +1970,10 @@
                 <button class="link-btn" onclick="openThreadViewer('${f.id}')">${escapeHtml(f.title)}</button>
                 <span style="font-size:10px; color:#404040;"> — @${escapeHtml(f.author)}</span>
               </div>
-              <span class="tag-pill">${(f.replies || []).length} POSTS</span>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <span class="tag-pill">${(f.replies || []).length} POSTS</span>
+                ${canUserDelete(f.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('forums', '${f.id}', '${f.owner_secret || ""}')">[DEL]</button>` : ""}
+              </div>
             </div>
           `).join("")
         : `<div style="padding:8px; font-size:11px; color:#606060;">No artist forum threads yet. Tap "+ START ARTIST FORUM" above!</div>`;
@@ -1787,7 +2068,10 @@
               <strong>@${escapeHtml(thr.author)}</strong>
             </td>
             <td><strong>${(thr.replies || []).length}</strong></td>
-            <td><button class="win-btn" onclick="openThreadViewer('${thr.id}')">OPEN</button></td>
+            <td style="white-space:nowrap;">
+              <button class="win-btn" onclick="openThreadViewer('${thr.id}')">OPEN</button>
+              ${canUserDelete(thr.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('forums', '${thr.id}', '${thr.owner_secret || ""}')">[DEL]</button>` : ""}
+            </td>
           </tr>
         `;
       });
@@ -1824,7 +2108,10 @@
                   <div style="font-size:10px;">by <strong>@${escapeHtml(rev.user_handle)}</strong> on ${rev.date}</div>
                 </div>
               </div>
-              <div>${renderScoreBadge(rev.score)}</div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                ${renderScoreBadge(rev.score)}
+                ${canUserDelete(rev.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('reviews', '${rev.id}', '${rev.owner_secret || ""}')">[DEL]</button>` : ""}
+              </div>
             </div>
             <div style="padding:8px; background:#FFFFFF;">
               <div style="font-weight:bold; color:#8B0000;">"${escapeHtml(rev.headline)}"</div>
@@ -1860,7 +2147,10 @@
               <div style="flex:1; min-width:0;">
                 <div style="display:flex; justify-content:space-between; gap:6px;">
                   <div><strong style="color:#8B0000;">${escapeHtml(trk.title)}</strong> — ${escapeHtml(trk.artist)}</div>
-                  <div>${renderScoreBadge(avg)}</div>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    ${renderScoreBadge(avg)}
+                    ${canUserDelete(trk.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('rmm_tracks', '${trk.id}', '${trk.owner_secret || ""}')">[DEL]</button>` : ""}
+                  </div>
                 </div>
                 <p style="margin:4px 0; font-size:11px;">${escapeHtml(trk.notes)}</p>
                 ${audio ? `<audio controls src="${audio}" style="width:100%; height:32px;"></audio>` : ""}
@@ -1887,6 +2177,7 @@
       const urlInp = document.getElementById("rmmAudioUrl").value.trim();
 
       const done = async (audioSrc) => {
+        const mySecret = getCurrentOwnerSecret();
         const trackObj = {
           id: "rmm_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
           artist,
@@ -1894,7 +2185,8 @@
           notes,
           cover,
           audio_src: audioSrc,
-          uploader: state.currentUser ? state.currentUser.handle : "anon",
+          uploader: state.currentUser ? state.currentUser.handle : "anon_" + mySecret.slice(0, 4),
+          owner_secret: mySecret,
           ratings: [],
           comments: []
         };
@@ -1953,7 +2245,7 @@
     }
 
     /* =========================================================================
-       8. SIDEBARS, DATALISTS & UTILS
+       9. SIDEBARS, DATALISTS & UTILS
        ========================================================================= */
     function updateStatsAndSidebars() {
       const sortedArtists = state.artists.slice().sort((a, b) => a.name.localeCompare(b.name));
@@ -1991,8 +2283,10 @@
     }
 
     renderAuthPanel();
+    renderAdminPanel();
     updateStatsAndSidebars();
     renderCurrentView();
+    recordAndLoadHits();
     syncFromCloud();
   </script>
 </body>
