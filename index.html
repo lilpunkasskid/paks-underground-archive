@@ -166,7 +166,7 @@
 
     .grid-layout {
       display: grid;
-      grid-template-columns: 220px 1fr 240px;
+      grid-template-columns: 220px 1fr 245px;
       gap: 10px;
       align-items: start;
     }
@@ -192,7 +192,7 @@
       align-items: center;
       background: #FFFFFF;
       border: 1px solid var(--win-dark);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       font-size: 11px;
     }
 
@@ -203,6 +203,17 @@
       font-weight: bold;
       min-width: 60px;
       text-align: center;
+    }
+
+    .tag-filter-bar {
+      background: #E8E8E8;
+      border-bottom: 1px solid var(--win-dark);
+      padding: 4px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+      font-size: 10px;
     }
 
     .excel-table {
@@ -311,6 +322,35 @@
       padding: 2px 5px;
       font-size: 10px;
       font-weight: bold;
+      cursor: pointer;
+    }
+
+    .genre-pill {
+      display: inline-block;
+      background: #FFFFFF;
+      color: #8B0000;
+      border: 1px solid #8B0000;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 1px 2px 1px 0;
+    }
+    .genre-pill:hover, .genre-pill.active {
+      background: #8B0000;
+      color: #FFFFFF;
+    }
+
+    .verified-badge {
+      display: inline-block;
+      background: #FF0000;
+      color: #FFFFFF;
+      border: 1px solid #000000;
+      padding: 1px 4px;
+      font-size: 9px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      vertical-align: middle;
     }
 
     .modal-backdrop {
@@ -438,7 +478,7 @@
   <!-- TOP MARQUEE -->
   <div class="top-marquee">
     <marquee scrollamount="5">
-      *** PAK'S UNDERGROUND ARCHIVE *** LIVE COMMUNITY DATABASE // UNIQUE HANDLES // CROSS-DEVICE SYNC // CASE-NORMALIZED ARTISTS // ARTIST &amp; ALBUM FORUMS // RATE_MY_MUSIC.EXE ***
+      *** PAK'S UNDERGROUND ARCHIVE *** LIVE COMMUNITY DATABASE // IG STORY SCORECARDS // SUBGENRE &amp; PRODUCER TAGS // TRACK-BY-TRACK RATINGS // VERIFIED ARTISTS ***
     </marquee>
   </div>
 
@@ -535,11 +575,14 @@
           <input
             type="text"
             id="globalSearchInput"
-            placeholder="Search artists, albums, forum threads, or reviews..."
+            placeholder="Search artists, albums, #tags, producers, or forums..."
             oninput="renderCurrentView()"
             style="border:none; outline:none; flex:1; padding:6px; font-family:'Courier New', monospace; font-size:11px;"
           />
         </div>
+
+        <!-- SUBGENRE / PRODUCER TAG FILTER BAR -->
+        <div class="tag-filter-bar" id="tagFilterBar"></div>
 
         <div class="win-inset" id="mainWorkspace" style="min-height:420px; padding:0; overflow-x:auto;"></div>
       </div>
@@ -576,7 +619,7 @@
         <div class="win-inset" id="sysStatsBox" style="font-size:11px; line-height:1.6;"></div>
       </div>
 
-      <!-- ADMIN MODERATION PANEL -->
+      <!-- ADMIN MODERATION & VERIFIED BADGE PANEL -->
       <div class="win-box">
         <div class="win-titlebar" style="background:linear-gradient(90deg, #000000, #404040);">
           <span>🛡️ ADMIN_MOD.EXE</span>
@@ -592,7 +635,7 @@
   <div class="modal-backdrop" id="postReviewModal">
     <div class="win-box modal-window">
       <div class="win-titlebar">
-        <span>✍️ POST_REVIEW.EXE — MANUAL REVIEW + COVER ART PICKER</span>
+        <span>✍️ POST_REVIEW.EXE — MANUAL REVIEW + TRACKLIST SCORER</span>
         <button class="win-btn" onclick="closeModal('postReviewModal')">X</button>
       </div>
       <div class="win-inset">
@@ -624,7 +667,7 @@
               <input type="number" id="revYearInput" value="2025" min="1990" max="2030" required />
             </div>
             <div class="form-row">
-              <label>YOUR SCORE (0 - 100):</label>
+              <label>OVERALL SCORE (0 - 100):</label>
               <input type="number" id="revScoreInput" min="0" max="100" value="88" required />
             </div>
           </div>
@@ -650,9 +693,24 @@
             <div id="coverCandidatesRow" style="display:flex; gap:6px; overflow-x:auto; margin-top:6px;"></div>
           </div>
 
-          <div class="form-row">
-            <label>STANDOUT / FAVORITE TRACK (OPTIONAL):</label>
-            <input type="text" id="revFavTrackInput" />
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label>SUBGENRE / PRODUCER TAGS (COMMA SEPARATED):</label>
+              <input type="text" id="revTagsInput" placeholder="e.g. #jerk, #rage, prod. natecxo" />
+            </div>
+            <div class="form-row">
+              <label>STANDOUT / FAVORITE TRACK (OPTIONAL):</label>
+              <input type="text" id="revFavTrackInput" placeholder="e.g. Hellraiser" />
+            </div>
+          </div>
+
+          <!-- OPTIONAL TRACK-BY-TRACK RATING MATRIX -->
+          <div class="form-row" style="background:#F8F8F8; padding:6px; border:1px dashed #808080;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label style="margin:0;">TRACK-BY-TRACK RATINGS (OPTIONAL):</label>
+              <button type="button" class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="addTrackRatingRow()">+ ADD TRACK</button>
+            </div>
+            <div id="trackRatingInputsList" style="margin-top:6px; display:flex; flex-direction:column; gap:4px;"></div>
           </div>
 
           <div class="form-row">
@@ -703,6 +761,11 @@
           </div>
 
           <div class="form-row">
+            <label>SUBGENRE / SCENE TAGS (OPTIONAL):</label>
+            <input type="text" id="forumTagsInput" placeholder="e.g. #pluggnb, #underground, #ama" />
+          </div>
+
+          <div class="form-row">
             <label>FORUM THREAD TITLE:</label>
             <input type="text" id="forumTitleInput" placeholder="e.g. Where does ____ rank in __'s discography?" required />
           </div>
@@ -732,7 +795,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: UPLOAD_TRACK.EXE (URL-ONLY TO KEEP CLOUD FAST) -->
+  <!-- MODAL 4: UPLOAD_TRACK.EXE (URL-ONLY) -->
   <div class="modal-backdrop" id="uploadTrackModal">
     <div class="win-box modal-window">
       <div class="win-titlebar">
@@ -776,6 +839,26 @@
     </div>
   </div>
 
+  <!-- MODAL 5: IG STORY SCORECARD PREVIEW -->
+  <div class="modal-backdrop" id="storyCardModal">
+    <div class="win-box modal-window" style="max-width:440px;">
+      <div class="win-titlebar">
+        <span>📱 EXPORT_STORY.PNG — 1080×1920 IG STORY CARD</span>
+        <button class="win-btn" onclick="closeModal('storyCardModal')">X</button>
+      </div>
+      <div class="win-inset" style="text-align:center;">
+        <div style="font-size:11px; margin-bottom:8px; color:#404040;">
+          Download this 1080×1920 receipt card &amp; share it to your IG Story (tag <strong>@lilpunkasskid</strong>).
+        </div>
+        <img id="storyCardPreviewImg" style="width:240px; height:426px; border:2px solid #000000; background:#000000; display:block; margin:0 auto 10px auto;" alt="IG Story Card" />
+        <div style="display:flex; justify-content:center; gap:8px;">
+          <button type="button" class="win-btn" onclick="closeModal('storyCardModal')">CLOSE</button>
+          <a id="storyCardDownloadBtn" download="paks_archive_story.png" class="win-btn red" style="text-decoration:none; display:inline-block;">⬇ DOWNLOAD PNG</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* =========================================================================
        0. SUPABASE SHARED COMMUNITY DATABASE CONFIG
@@ -794,7 +877,7 @@
     }
 
     /* =========================================================================
-       1. NORMALIZATION & SECRET TOKEN HELPERS
+       1. NORMALIZATION, TAGS & SECRET TOKEN HELPERS
        ========================================================================= */
     function normalizeArtistName(raw) {
       return String(raw || "").trim().replace(/\s+/g, " ").toUpperCase();
@@ -802,6 +885,21 @@
 
     function normalizeReleaseTitle(raw) {
       return String(raw || "").trim().replace(/\s+/g, " ").toUpperCase();
+    }
+
+    function normalizeTagsString(raw) {
+      const parts = String(raw || "")
+        .split(",")
+        .map(t => t.trim().toUpperCase())
+        .filter(Boolean);
+      return Array.from(new Set(parts)).join(", ");
+    }
+
+    function parseTagList(tagStr) {
+      return String(tagStr || "")
+        .split(",")
+        .map(t => t.trim().toUpperCase())
+        .filter(Boolean);
     }
 
     function slugify(str) {
@@ -1042,7 +1140,7 @@
     }
 
     /* =========================================================================
-       3. CLOUD SYNC ENGINE (SUPABASE) + REAL HIT COUNTER
+       3. CLOUD SYNC ENGINE (SUPABASE) + REAL HIT COUNTER + VERIFIED PROFILES
        ========================================================================= */
     const LOCAL_KEYS = {
       ARTISTS: "pak_cloud_cache_artists",
@@ -1050,6 +1148,7 @@
       REVIEWS: "pak_cloud_cache_reviews",
       FORUMS: "pak_cloud_cache_forums",
       RMM: "pak_cloud_cache_rmm",
+      PROFILES: "pak_cloud_cache_profiles",
       USER: "pak_local_session_user_v2",
       ADMIN_PIN: "pak_admin_session_pin_v1"
     };
@@ -1060,13 +1159,15 @@
       reviews: JSON.parse(localStorage.getItem(LOCAL_KEYS.REVIEWS)) || [],
       forums: JSON.parse(localStorage.getItem(LOCAL_KEYS.FORUMS)) || [],
       rmmTracks: JSON.parse(localStorage.getItem(LOCAL_KEYS.RMM)) || [],
+      profiles: JSON.parse(localStorage.getItem(LOCAL_KEYS.PROFILES)) || [],
       currentUser: JSON.parse(localStorage.getItem(LOCAL_KEYS.USER)) || null,
       adminPin: sessionStorage.getItem(LOCAL_KEYS.ADMIN_PIN) || "",
       hits: 0,
       currentView: "charts",
       selectedReleaseId: null,
       selectedArtistId: null,
-      typeFilter: "ALL"
+      typeFilter: "ALL",
+      activeTagFilter: ""
     };
 
     function cacheLocal() {
@@ -1076,6 +1177,7 @@
         localStorage.setItem(LOCAL_KEYS.REVIEWS, JSON.stringify(state.reviews));
         localStorage.setItem(LOCAL_KEYS.FORUMS, JSON.stringify(state.forums));
         localStorage.setItem(LOCAL_KEYS.RMM, JSON.stringify(state.rmmTracks));
+        localStorage.setItem(LOCAL_KEYS.PROFILES, JSON.stringify(state.profiles));
         localStorage.setItem(LOCAL_KEYS.USER, JSON.stringify(state.currentUser));
       } catch (e) {}
       updateStatsAndSidebars();
@@ -1118,12 +1220,13 @@
       badge.style.color = "#FFFF00";
       badge.textContent = "SYNCING COMMUNITY DB...";
 
-      const [artRes, relRes, revRes, forRes, rmmRes] = await Promise.all([
+      const [artRes, relRes, revRes, forRes, rmmRes, profRes] = await Promise.all([
         window.sb.from("artists").select("*"),
         window.sb.from("releases").select("*"),
         window.sb.from("reviews").select("*"),
         window.sb.from("forums").select("*"),
-        window.sb.from("rmm_tracks").select("*")
+        window.sb.from("rmm_tracks").select("*"),
+        window.sb.from("profiles").select("handle_lower, handle_display, is_verified")
       ]);
 
       const firstErr = artRes.error || relRes.error || revRes.error || forRes.error || rmmRes.error;
@@ -1138,11 +1241,27 @@
       state.reviews = revRes.data || [];
       state.forums = forRes.data || [];
       state.rmmTracks = rmmRes.data || [];
+      if (profRes.data) state.profiles = profRes.data;
 
       cacheLocal();
+      renderAuthPanel();
       renderCurrentView();
       badge.style.color = "#00FF00";
       badge.textContent = "LIVE COMMUNITY SYNC: ONLINE";
+    }
+
+    function isHandleVerified(handle) {
+      const h = String(handle || "").trim().toLowerCase();
+      const prof = state.profiles.find(p => p.handle_lower === h);
+      return Boolean(prof && prof.is_verified);
+    }
+
+    function renderHandleBadge(handle) {
+      const safe = escapeHtml(handle);
+      if (isHandleVerified(handle)) {
+        return `<strong>@${safe}</strong> <span class="verified-badge">✔ VERIFIED_ARTIST</span>`;
+      }
+      return `<strong>@${safe}</strong>`;
     }
 
     async function ensureCanonicalArtist(rawArtistName) {
@@ -1191,7 +1310,7 @@
     }
 
     /* =========================================================================
-       4. GLOBALLY UNIQUE HANDLES & AUTH (INDIVIDUALISM ENFORCED IN SUPABASE)
+       4. GLOBALLY UNIQUE HANDLES & AUTH
        ========================================================================= */
     function getCurrentOwnerSecret() {
       return state.currentUser ? state.currentUser.ownerSecret : getDeviceSecret();
@@ -1206,12 +1325,13 @@
     function renderAuthPanel() {
       const el = document.getElementById("authPanel");
       if (state.currentUser) {
+        const verified = isHandleVerified(state.currentUser.handle);
         el.innerHTML = `
           <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
             <img src="${state.currentUser.pfp}" class="pfp-48" alt="PFP" />
             <div>
               <div style="font-weight:bold; color:#8B0000;">@${escapeHtml(state.currentUser.handle)}</div>
-              <div style="font-size:10px; color:#008000;">VERIFIED UNIQUE HANDLE</div>
+              <div style="font-size:10px; color:#008000;">${verified ? "✔ VERIFIED ARTIST" : "VERIFIED UNIQUE HANDLE"}</div>
             </div>
           </div>
           <label style="font-size:10px; font-weight:bold; display:block; margin-bottom:2px;">SWAP PFP (48×48 CRUSH):</label>
@@ -1292,6 +1412,7 @@
               btn.textContent = "CLAIM HANDLE / LOGIN";
               return;
             }
+            state.profiles.push({ handle_lower: handleLower, handle_display: rawHandle, is_verified: false });
             state.currentUser = {
               handle: rawHandle,
               handleLower,
@@ -1345,7 +1466,7 @@
     }
 
     /* =========================================================================
-       5. ADMIN MODERATION & SELF-DELETION ENGINE
+       5. ADMIN MODERATION, VERIFIED ARTIST BADGE & SELF-DELETION
        ========================================================================= */
     function renderAdminPanel() {
       const el = document.getElementById("adminPanel");
@@ -1355,7 +1476,14 @@
         badge.style.color = "#00FF00";
         el.innerHTML = `
           <div style="font-size:11px; color:#006400; font-weight:bold; margin-bottom:6px;">
-            ● ADMIN MODE ACTIVE — Delete buttons unlocked on all posts.
+            ● ADMIN MODE ACTIVE
+          </div>
+          <div style="margin-bottom:6px;">
+            <label style="font-size:10px; font-weight:bold; display:block; margin-bottom:2px;">VERIFY ARTIST/PRODUCER HANDLE:</label>
+            <div style="display:flex; gap:4px;">
+              <input type="text" id="verifyHandleInput" placeholder="@handle" style="flex:1; padding:3px; font-size:11px;" />
+              <button class="win-btn red" onclick="toggleVerifiedBadge()">✔</button>
+            </div>
           </div>
           <button class="win-btn" style="width:100%;" onclick="lockAdminMode()">LOCK ADMIN MODE</button>
         `;
@@ -1388,6 +1516,32 @@
       sessionStorage.removeItem(LOCAL_KEYS.ADMIN_PIN);
       renderAdminPanel();
       renderCurrentView();
+    }
+
+    async function toggleVerifiedBadge() {
+      const raw = document.getElementById("verifyHandleInput").value.trim().replace(/^@/, "");
+      if (!raw || !state.adminPin) return;
+      if (!window.sb) return alert("Connect Supabase first.");
+
+      const { data, error } = await window.sb.rpc("admin_toggle_verified", {
+        target_handle: raw,
+        admin_pin: state.adminPin
+      });
+
+      if (error) {
+        alert("Verify Error: " + error.message);
+        if (error.message.includes("Invalid Admin PIN")) lockAdminMode();
+        return;
+      }
+
+      const hLower = raw.toLowerCase();
+      const prof = state.profiles.find(p => p.handle_lower === hLower);
+      if (prof) prof.is_verified = Boolean(data);
+      cacheLocal();
+      renderAuthPanel();
+      renderCurrentView();
+      document.getElementById("verifyHandleInput").value = "";
+      alert(`@${raw} verified status is now: ${data ? "VERIFIED ARTIST" : "REMOVED"}`);
     }
 
     async function deleteItem(table, id, ownerSecret) {
@@ -1458,13 +1612,311 @@
     }
 
     /* =========================================================================
-       6. MANUAL REVIEW SUBMISSION
+       6. IG STORY SCORECARD GENERATOR (1080x1920 PNG RECEIPT)
+       ========================================================================= */
+    function generateStoryCard(options) {
+      // options: { artist, release, type, year, score, headline, favTrack, reviewer, coverSrc, tags }
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+
+      // Black CRT scanline background
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = "rgba(255, 0, 0, 0.08)";
+      for (let y = 0; y < 1920; y += 8) {
+        ctx.fillRect(0, y, 1080, 3);
+      }
+
+      // Outer Win98 Window Frame
+      const wx = 70, wy = 180, ww = 940, wh = 1520;
+      ctx.fillStyle = "#C0C0C0";
+      ctx.fillRect(wx, wy, ww, wh);
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(wx, wy, ww, wh);
+
+      // Crimson Titlebar
+      const grad = ctx.createLinearGradient(wx, wy, wx + ww, wy);
+      grad.addColorStop(0, "#8B0000");
+      grad.addColorStop(1, "#FF0000");
+      ctx.fillStyle = grad;
+      ctx.fillRect(wx + 8, wy + 8, ww - 16, 68);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 30px monospace";
+      ctx.fillText("PAK'S UNDERGROUND ARCHIVE // SCORECARD.EXE", wx + 28, wy + 52);
+
+      // Inner White Inset
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(wx + 24, wy + 96, ww - 48, wh - 120);
+
+      const drawCardBody = (imgObj) => {
+        // Cover Art Frame
+        const cx = 140, cy = 320, cs = 420;
+        ctx.fillStyle = "#111111";
+        ctx.fillRect(cx - 6, cy - 6, cs + 12, cs + 12);
+        if (imgObj) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(imgObj, cx, cy, cs, cs);
+        }
+
+        // Score Box on Right of Cover
+        const sx = 610, sy = 320, sw = 330, sh = 420;
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(sx, sy, sw, sh);
+        ctx.strokeStyle = "#FF0000";
+        ctx.lineWidth = 8;
+        ctx.strokeRect(sx, sy, sw, sh);
+
+        const numScore = options.score !== null && options.score !== undefined ? Number(options.score) : null;
+        ctx.fillStyle = numScore === null ? "#808080" : numScore >= 75 ? "#00FF00" : numScore >= 50 ? "#FFFF00" : "#FF0000";
+        ctx.font = "bold 145px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(numScore !== null ? String(numScore) : "N/A", sx + sw / 2, sy + 235);
+
+        ctx.fillStyle = "#C0C0C0";
+        ctx.font = "bold 28px monospace";
+        ctx.fillText("ARCHIVE SCORE", sx + sw / 2, sy + 315);
+        ctx.fillStyle = "#FF0000";
+        ctx.font = "bold 24px monospace";
+        ctx.fillText(`${options.type || "ALBUM"} // ${options.year || "2025"}`, sx + sw / 2, sy + 365);
+
+        // Artist & Album Title
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#8B0000";
+        ctx.font = "bold 40px monospace";
+        ctx.fillText(String(options.artist || "").slice(0, 26), 140, 825);
+
+        ctx.fillStyle = "#000000";
+        ctx.font = "bold 54px monospace";
+        ctx.fillText(String(options.release || "").slice(0, 22), 140, 895);
+
+        // Divider
+        ctx.fillStyle = "#808080";
+        ctx.fillRect(140, 930, 800, 4);
+
+        // Tags if present
+        let cursorY = 985;
+        if (options.tags) {
+          ctx.fillStyle = "#000000";
+          ctx.fillRect(140, cursorY - 34, 800, 48);
+          ctx.fillStyle = "#00FF00";
+          ctx.font = "bold 26px monospace";
+          ctx.fillText("TAGS: " + String(options.tags).slice(0, 42), 156, cursorY);
+          cursorY += 75;
+        }
+
+        // Review Headline / Verdict
+        if (options.headline) {
+          ctx.fillStyle = "#8B0000";
+          ctx.font = "bold 32px monospace";
+          ctx.fillText("VERDICT:", 140, cursorY);
+          cursorY += 46;
+
+          ctx.fillStyle = "#000000";
+          ctx.font = "bold 34px monospace";
+          const words = (`"${options.headline}"`).split(" ");
+          let line = "";
+          let lineCount = 0;
+          for (const w of words) {
+            if ((line + w).length > 34 && lineCount < 3) {
+              ctx.fillText(line.trim(), 140, cursorY);
+              line = w + " ";
+              cursorY += 44;
+              lineCount++;
+            } else {
+              line += w + " ";
+            }
+          }
+          if (line.trim() && lineCount < 4) {
+            ctx.fillText(line.trim(), 140, cursorY);
+            cursorY += 55;
+          }
+        }
+
+        // Standout Track
+        if (options.favTrack) {
+          ctx.fillStyle = "#006400";
+          ctx.font = "bold 30px monospace";
+          ctx.fillText("STANDOUT TRACK: " + String(options.favTrack).slice(0, 28), 140, cursorY + 15);
+          cursorY += 65;
+        }
+
+        // Footer Receipt Stamp
+        ctx.fillStyle = "#111111";
+        ctx.fillRect(140, 1450, 800, 175);
+        ctx.strokeStyle = "#FF0000";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(140, 1450, 800, 175);
+
+        ctx.fillStyle = "#00FF00";
+        ctx.font = "bold 30px monospace";
+        ctx.fillText(`RATED BY: @${options.reviewer || "COMMUNITY"}`, 170, 1510);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 26px monospace";
+        ctx.fillText("IG: @LILPUNKASSKID // RATE ON THE ARCHIVE", 170, 1560);
+
+        ctx.fillStyle = "#FF4444";
+        ctx.font = "22px monospace";
+        ctx.fillText(window.location.origin + window.location.pathname, 170, 1602);
+
+        const dataUrl = canvas.toDataURL("image/png");
+        document.getElementById("storyCardPreviewImg").src = dataUrl;
+        const dl = document.getElementById("storyCardDownloadBtn");
+        dl.href = dataUrl;
+        dl.download = `${slugify(options.artist || "pak")}_${slugify(options.release || "score")}_story.png`;
+        openModal("storyCardModal");
+      };
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => drawCardBody(img);
+      img.onerror = () => {
+        const fb = new Image();
+        fb.onload = () => drawCardBody(fb);
+        fb.src = makePixelCover(options.release || "ARCHIVE");
+      };
+      img.src = options.coverSrc || makePixelCover(options.release || "ARCHIVE");
+    }
+
+    function openStoryCardForReview(reviewId) {
+      const rev = state.reviews.find(r => r.id === reviewId);
+      if (!rev) return;
+      const rel = state.releases.find(r => r.id === rev.release_id) || {};
+      const artist = getArtistById(rel.artist_id);
+      generateStoryCard({
+        artist: artist.name,
+        release: rel.title,
+        type: rel.type,
+        year: rel.year,
+        score: rev.score,
+        headline: rev.headline,
+        favTrack: rev.fav_track,
+        reviewer: rev.user_handle,
+        coverSrc: rel.cover_64px,
+        tags: rev.tags
+      });
+    }
+
+    function openStoryCardForRelease(releaseId) {
+      const rel = state.releases.find(r => r.id === releaseId);
+      if (!rel) return;
+      const artist = getArtistById(rel.artist_id);
+      const stats = getReleaseStats(rel.id);
+      const topTrack = getReleaseTrackConsensus(rel.id)[0];
+      generateStoryCard({
+        artist: artist.name,
+        release: rel.title,
+        type: rel.type,
+        year: rel.year,
+        score: stats.avg,
+        headline: `${stats.count} COMMUNITY RATINGS LOGGED`,
+        favTrack: topTrack ? `${topTrack.title} (${topTrack.avg}/100)` : "",
+        reviewer: state.currentUser ? state.currentUser.handle : "COMMUNITY_CONSENSUS",
+        coverSrc: rel.cover_64px,
+        tags: getReleaseTags(rel.id).slice(0, 3).join(", ")
+      });
+    }
+
+    /* =========================================================================
+       7. TRACK-BY-TRACK RATING MATRIX & TAG AGGREGATION HELPERS
+       ========================================================================= */
+    function addTrackRatingRow(title = "", score = "") {
+      const container = document.getElementById("trackRatingInputsList");
+      const row = document.createElement("div");
+      row.style.display = "flex";
+      row.style.gap = "4px";
+      row.innerHTML = `
+        <input type="text" class="tr-title-inp" placeholder="Track title..." value="${escapeHtml(title)}" style="flex:1; padding:4px; font-size:11px;" />
+        <input type="number" class="tr-score-inp" min="0" max="100" placeholder="0-100" value="${escapeHtml(score)}" style="width:74px; padding:4px; font-size:11px;" />
+        <button type="button" class="win-btn del-btn" onclick="this.parentElement.remove()">X</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function collectTrackRatingsFromForm() {
+      const titles = document.querySelectorAll("#trackRatingInputsList .tr-title-inp");
+      const scores = document.querySelectorAll("#trackRatingInputsList .tr-score-inp");
+      const out = [];
+      for (let i = 0; i < titles.length; i++) {
+        const t = titles[i].value.trim();
+        const s = scores[i].value.trim();
+        if (t && s !== "") {
+          out.push({
+            title: t,
+            score: Math.min(100, Math.max(0, Number(s)))
+          });
+        }
+      }
+      return out;
+    }
+
+    function getReleaseTrackConsensus(releaseId) {
+      const relReviews = state.reviews.filter(r => r.release_id === releaseId);
+      const map = {};
+      relReviews.forEach(rev => {
+        (rev.track_ratings || []).forEach(tr => {
+          const key = normalizeReleaseTitle(tr.title);
+          if (!map[key]) map[key] = { title: tr.title.trim(), scores: [] };
+          map[key].scores.push(Number(tr.score));
+        });
+      });
+      return Object.values(map)
+        .map(item => ({
+          title: item.title,
+          count: item.scores.length,
+          avg: Math.round(item.scores.reduce((a, b) => a + b, 0) / item.scores.length)
+        }))
+        .sort((a, b) => b.avg - a.avg);
+    }
+
+    function getReleaseTags(releaseId) {
+      const relReviews = state.reviews.filter(r => r.release_id === releaseId);
+      const set = new Set();
+      relReviews.forEach(r => parseTagList(r.tags).forEach(t => set.add(t)));
+      return Array.from(set);
+    }
+
+    function getAllUniqueTags() {
+      const set = new Set();
+      state.reviews.forEach(r => parseTagList(r.tags).forEach(t => set.add(t)));
+      state.forums.forEach(f => parseTagList(f.tags).forEach(t => set.add(t)));
+      return Array.from(set).sort();
+    }
+
+    function setTagFilter(tag) {
+      state.activeTagFilter = state.activeTagFilter === tag ? "" : tag;
+      renderCurrentView();
+    }
+
+    function renderTagFilterBar() {
+      const bar = document.getElementById("tagFilterBar");
+      const allTags = getAllUniqueTags();
+      if (!allTags.length) {
+        bar.innerHTML = `<span style="color:#505050;"><strong>TAGS:</strong> Add subgenre/producer tags (e.g. #JERK, #RAGE) when posting reviews or forums to filter here.</span>`;
+        return;
+      }
+      bar.innerHTML =
+        `<strong>FILTER BY TAG:</strong> ` +
+        allTags.slice(0, 14).map(t => `
+          <span class="genre-pill ${state.activeTagFilter === t ? "active" : ""}" onclick="setTagFilter('${escapeHtml(t).replace(/'/g, "\\'")}')">${escapeHtml(t)}</span>
+        `).join("") +
+        (state.activeTagFilter ? ` <button class="win-btn del-btn" onclick="setTagFilter('')">CLEAR</button>` : "");
+    }
+
+    /* =========================================================================
+       8. MANUAL REVIEW SUBMISSION
        ========================================================================= */
     function openPostReviewModal(presetArtist = "", presetRelease = "") {
       document.getElementById("revArtistInput").value = presetArtist;
       document.getElementById("revReleaseInput").value = presetRelease;
       document.getElementById("revCoverUrlPaste").value = "";
       document.getElementById("revCoverData").value = "";
+      document.getElementById("revTagsInput").value = "";
+      document.getElementById("trackRatingInputsList").innerHTML = "";
       document.getElementById("coverCandidatesRow").innerHTML = "";
       document.getElementById("revCoverPreview").src = makePixelCover(presetRelease || "COVER");
       document.getElementById("revCoverStatus").style.color = "#006400";
@@ -1486,7 +1938,9 @@
       const type = document.getElementById("revTypeInput").value;
       const year = Number(document.getElementById("revYearInput").value);
       const score = Math.min(100, Math.max(0, Number(document.getElementById("revScoreInput").value)));
+      const tags = normalizeTagsString(document.getElementById("revTagsInput").value);
       const favTrack = document.getElementById("revFavTrackInput").value.trim();
+      const trackRatings = collectTrackRatingsFromForm();
       const headline = document.getElementById("revHeadlineInput").value.trim();
       const body = document.getElementById("revBodyInput").value.trim();
 
@@ -1504,7 +1958,9 @@
         user_pfp: state.currentUser ? state.currentUser.pfp : makePixelCover(mySecret),
         owner_secret: mySecret,
         score,
+        tags,
         fav_track: favTrack,
+        track_ratings: trackRatings,
         headline,
         body,
         date: new Date().toLocaleDateString()
@@ -1527,17 +1983,20 @@
       document.getElementById("revFavTrackInput").value = "";
       document.getElementById("revHeadlineInput").value = "";
       document.getElementById("revBodyInput").value = "";
+      document.getElementById("revTagsInput").value = "";
+      document.getElementById("trackRatingInputsList").innerHTML = "";
       closeModal("postReviewModal");
       switchView("release", release.id);
     }
 
     /* =========================================================================
-       7. ARTIST & ALBUM FORUMS
+       9. ARTIST & ALBUM FORUMS
        ========================================================================= */
     function openNewThreadModal(presetType = "ARTIST", presetArtist = "", presetRelease = "") {
       document.getElementById("forumTargetType").value = presetType;
       document.getElementById("forumArtistInput").value = presetArtist;
       document.getElementById("forumReleaseInput").value = presetRelease;
+      document.getElementById("forumTagsInput").value = "";
       toggleForumTargetInputs();
       openModal("newThreadModal");
     }
@@ -1553,6 +2012,7 @@
       const targetType = document.getElementById("forumTargetType").value;
       const rawArtist = document.getElementById("forumArtistInput").value;
       const rawRelease = document.getElementById("forumReleaseInput").value;
+      const tags = normalizeTagsString(document.getElementById("forumTagsInput").value);
       const title = document.getElementById("forumTitleInput").value.trim();
       const body = document.getElementById("forumBodyInput").value.trim();
 
@@ -1574,6 +2034,7 @@
         id: "thr_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         target_type: targetType,
         target_id: targetId,
+        tags,
         title,
         author,
         author_pfp: authorPfp,
@@ -1603,6 +2064,7 @@
       cacheLocal();
       document.getElementById("forumTitleInput").value = "";
       document.getElementById("forumBodyInput").value = "";
+      document.getElementById("forumTagsInput").value = "";
       closeModal("newThreadModal");
       switchView("forums");
       openThreadViewer(thread.id);
@@ -1614,14 +2076,14 @@
       if (tType === "ARTIST") {
         const art = state.artists.find(a => a.id === tId);
         if (art) {
-          return `<span class="tag-pill" style="cursor:pointer;" onclick="closeModal('threadViewerModal'); switchView('artist', '${art.id}')">🎤 ARTIST: ${escapeHtml(art.name)}</span>`;
+          return `<span class="tag-pill" onclick="closeModal('threadViewerModal'); switchView('artist', '${art.id}')">🎤 ARTIST: ${escapeHtml(art.name)}</span>`;
         }
       }
       if (tType === "RELEASE") {
         const rel = state.releases.find(r => r.id === tId);
         if (rel) {
           const art = state.artists.find(a => a.id === rel.artist_id) || { name: "" };
-          return `<span class="tag-pill" style="cursor:pointer;" onclick="closeModal('threadViewerModal'); switchView('release', '${rel.id}')">💿 ALBUM: ${escapeHtml(art.name)} - ${escapeHtml(rel.title)}</span>`;
+          return `<span class="tag-pill" onclick="closeModal('threadViewerModal'); switchView('release', '${rel.id}')">💿 ALBUM: ${escapeHtml(art.name)} - ${escapeHtml(rel.title)}</span>`;
         }
       }
       return `<span class="tag-pill">🌐 GENERAL SCENE</span>`;
@@ -1632,6 +2094,7 @@
       if (!thr) return;
 
       const canDelThread = canUserDelete(thr.owner_secret);
+      const tagsHtml = parseTagList(thr.tags).map(t => `<span class="genre-pill" onclick="closeModal('threadViewerModal'); setTagFilter('${escapeHtml(t).replace(/'/g, "\\'")}')">${escapeHtml(t)}</span>`).join("");
 
       const repliesHtml = (thr.replies || []).map((rep, idx) => {
         const canDelRep = canUserDelete(rep.ownerSecret);
@@ -1640,7 +2103,7 @@
             <div style="background:#D4D0C8; padding:3px 6px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #808080; font-size:10px;">
               <div style="display:flex; align-items:center; gap:6px;">
                 <img src="${rep.authorPfp || makePixelCover(rep.author)}" style="width:24px; height:24px; border:1px solid #000;" />
-                <strong>@${escapeHtml(rep.author)}</strong>
+                <span>${renderHandleBadge(rep.author)}</span>
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
                 <span>#${idx + 1} // ${rep.createdAt}</span>
@@ -1655,7 +2118,7 @@
       document.getElementById("threadViewerContent").innerHTML = `
         <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
           <div>
-            ${getForumTopicBadge(thr)}
+            ${getForumTopicBadge(thr)} ${tagsHtml}
             <h3 class="comic-header" style="font-size:17px; margin-top:4px;">${escapeHtml(thr.title)}</h3>
           </div>
           ${canDelThread ? `<button class="win-btn del-btn" onclick="deleteItem('forums', '${thr.id}', '${thr.owner_secret || ""}')">[DELETE THREAD]</button>` : ""}
@@ -1707,7 +2170,7 @@
     }
 
     /* =========================================================================
-       8. VIEWS: CHARTS, FORUMS, REVIEWS, RELEASE DOSSIER, ARTIST PROFILE, RMM
+       10. VIEWS: CHARTS, FORUMS, REVIEWS, RELEASE DOSSIER, ARTIST PROFILE, RMM
        ========================================================================= */
     function getArtistById(id) {
       return state.artists.find(a => a.id === id) || { id, name: "UNKNOWN" };
@@ -1762,6 +2225,7 @@
     }
 
     function renderCurrentView() {
+      renderTagFilterBar();
       const q = document.getElementById("globalSearchInput").value.trim().toUpperCase();
       const container = document.getElementById("mainWorkspace");
       const titleEl = document.getElementById("centerWindowTitle");
@@ -1779,7 +2243,7 @@
         titleEl.textContent = "🎛️ RATE_MY_MUSIC.EXE — COMMUNITY UPLOADS & FEEDBACK";
         renderRateMyMusicView(container, q);
       } else if (state.currentView === "release") {
-        titleEl.textContent = "📀 RELEASE_DOSSIER.EXE — ALBUM SCORES & FORUMS";
+        titleEl.textContent = "📀 RELEASE_DOSSIER.EXE — ALBUM SCORES & TRACK MATRIX";
         renderReleaseDossier(container, state.selectedReleaseId);
       } else if (state.currentView === "artist") {
         titleEl.textContent = "🎤 ARTIST_PROFILE.EXE — NORMALIZED ARTIST ARCHIVE";
@@ -1790,8 +2254,21 @@
     function renderChartsView(container, q) {
       let rows = state.releases
         .filter(r => state.typeFilter === "ALL" || r.type === state.typeFilter)
-        .map(r => ({ rel: r, artist: getArtistById(r.artist_id), stats: getReleaseStats(r.id) }))
-        .filter(item => !q || item.rel.title.includes(q) || item.artist.name.includes(q));
+        .map(r => ({
+          rel: r,
+          artist: getArtistById(r.artist_id),
+          stats: getReleaseStats(r.id),
+          tags: getReleaseTags(r.id)
+        }))
+        .filter(item => {
+          const matchesTag = !state.activeTagFilter || item.tags.includes(state.activeTagFilter);
+          const matchesQuery =
+            !q ||
+            item.rel.title.includes(q) ||
+            item.artist.name.includes(q) ||
+            item.tags.some(t => t.includes(q));
+          return matchesTag && matchesQuery;
+        });
 
       rows.sort((a, b) => {
         if (a.stats.avg !== null && b.stats.avg === null) return -1;
@@ -1806,9 +2283,9 @@
       if (!rows.length) {
         container.innerHTML = `
           <div style="padding:36px 16px; text-align:center;">
-            <div style="font-weight:bold; font-size:13px; margin-bottom:8px;">[0 RELEASES IN COMMUNITY ARCHIVE YET]</div>
-            <p style="color:#404040; margin-bottom:12px;">Tap below to submit the first community review.</p>
-            <button class="win-btn red" onclick="openPostReviewModal()">✍️ WRITE FIRST REVIEW</button>
+            <div style="font-weight:bold; font-size:13px; margin-bottom:8px;">[0 MATCHING RELEASES IN COMMUNITY ARCHIVE]</div>
+            <p style="color:#404040; margin-bottom:12px;">Tap below to submit a review or clear active tag/search filters.</p>
+            <button class="win-btn red" onclick="openPostReviewModal()">✍️ WRITE REVIEW</button>
           </div>
         `;
         return;
@@ -1821,7 +2298,7 @@
             <tr>
               <th>#</th>
               <th>COVER</th>
-              <th>RELEASE / ARTIST</th>
+              <th>RELEASE / ARTIST / TAGS</th>
               <th>TYPE</th>
               <th>YEAR</th>
               <th>SCORE</th>
@@ -1834,15 +2311,18 @@
 
       rows.forEach((item, idx) => {
         const forumCount = state.forums.filter(f => (f.target_type || f.targetType) === "RELEASE" && (f.target_id || f.targetId) === item.rel.id).length;
+        const tagsHtml = item.tags.slice(0, 4).map(t => `<span class="genre-pill" onclick="setTagFilter('${escapeHtml(t).replace(/'/g, "\\'")}')">${escapeHtml(t)}</span>`).join("");
+
         html += `
           <tr>
             <td class="row-num">${idx + 1}</td>
             <td style="width:72px;">
               <img src="${item.rel.cover_64px || makePixelCover(item.rel.title)}" onerror="this.src=makePixelCover('${escapeHtml(item.rel.title).replace(/'/g, "")}')" class="cover-64" style="cursor:pointer;" onclick="switchView('release', '${item.rel.id}')" />
             </td>
-            <td style="min-width:130px;">
+            <td style="min-width:150px;">
               <button class="link-btn" style="font-size:13px;" onclick="switchView('release', '${item.rel.id}')">${escapeHtml(item.rel.title)}</button><br/>
               <button class="link-btn" style="color:#8B0000; font-size:11px;" onclick="switchView('artist', '${item.artist.id}')">${escapeHtml(item.artist.name)}</button>
+              ${tagsHtml ? `<div style="margin-top:3px;">${tagsHtml}</div>` : ""}
             </td>
             <td><strong>${item.rel.type}</strong></td>
             <td>${item.rel.year}</td>
@@ -1851,6 +2331,7 @@
             <td style="white-space:nowrap;">
               <button class="win-btn" onclick="openPostReviewModal('${escapeHtml(item.artist.name)}', '${escapeHtml(item.rel.title)}')">RATE</button>
               <button class="win-btn" onclick="openNewThreadModal('RELEASE', '${escapeHtml(item.artist.name)}', '${escapeHtml(item.rel.title)}')">FORUM (${forumCount})</button>
+              <button class="win-btn" onclick="openStoryCardForRelease('${item.rel.id}')" title="Export IG Story Card">📱</button>
               ${state.adminPin ? `<button class="win-btn del-btn" onclick="deleteItem('releases', '${item.rel.id}', '')">[DEL]</button>` : ""}
             </td>
           </tr>
@@ -1867,13 +2348,41 @@
       const artist = getArtistById(rel.artist_id);
       const stats = getReleaseStats(rel.id);
       const relForums = state.forums.filter(f => (f.target_type || f.targetType) === "RELEASE" && (f.target_id || f.targetId) === rel.id);
+      const trackConsensus = getReleaseTrackConsensus(rel.id);
+      const relTags = getReleaseTags(rel.id);
+
+      const tagsHtml = relTags.map(t => `<span class="genre-pill" onclick="switchView('charts'); setTagFilter('${escapeHtml(t).replace(/'/g, "\\'")}')">${escapeHtml(t)}</span>`).join("");
+
+      const trackMatrixHtml = trackConsensus.length ? `
+        <h3 style="margin:0 0 6px 0; font-size:12px; background:#C0C0C0; padding:5px; border:1px solid #808080;">
+          🎛️ TRACK-BY-TRACK CONSENSUS MATRIX (${trackConsensus.length} TRACKS RATED)
+        </h3>
+        <div class="table-scroll" style="margin-bottom:12px;">
+          <table class="excel-table">
+            <thead>
+              <tr><th>#</th><th>TRACK TITLE</th><th>AVG SCORE</th><th>RATINGS</th><th>STATUS</th></tr>
+            </thead>
+            <tbody>
+              ${trackConsensus.map((tr, i) => `
+                <tr>
+                  <td class="row-num">${i + 1}</td>
+                  <td><strong>${escapeHtml(tr.title)}</strong></td>
+                  <td>${renderScoreBadge(tr.avg)}</td>
+                  <td>${tr.count}</td>
+                  <td>${i === 0 ? `<span class="tag-pill">★ BEST TRACK</span>` : tr.avg < 50 ? `<span class="verified-badge">SKIP</span>` : "SOLID"}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      ` : "";
 
       let forumsHtml = relForums.length
         ? relForums.map(f => `
             <div style="padding:6px; border-bottom:1px solid #C0C0C0; display:flex; justify-content:space-between; align-items:center; gap:6px;">
               <div>
                 <button class="link-btn" onclick="openThreadViewer('${f.id}')">${escapeHtml(f.title)}</button>
-                <span style="font-size:10px; color:#404040;"> — started by @${escapeHtml(f.author)}</span>
+                <span style="font-size:10px; color:#404040;"> — started by ${renderHandleBadge(f.author)}</span>
               </div>
               <div style="display:flex; align-items:center; gap:4px;">
                 <span class="tag-pill">${(f.replies || []).length} POSTS</span>
@@ -1884,35 +2393,50 @@
         : `<div style="padding:8px; font-size:11px; color:#606060;">No album forum threads yet. Tap "+ START ALBUM FORUM" above!</div>`;
 
       let reviewsHtml = stats.reviews.length
-        ? stats.reviews.map(rev => `
-            <div class="win-box" style="margin-bottom:8px;">
-              <div style="background:#E0E0E0; padding:5px 6px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #808080;">
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <img src="${rev.user_pfp || makePixelCover(rev.user_handle)}" class="pfp-48" />
-                  <div>
-                    <strong>@${escapeHtml(rev.user_handle)}</strong>
-                    <div style="font-size:10px; color:#404040;">${rev.date}</div>
+        ? stats.reviews.map(rev => {
+            const revTagsHtml = parseTagList(rev.tags).map(t => `<span class="genre-pill">${escapeHtml(t)}</span>`).join("");
+            const revTracksHtml = (rev.track_ratings && rev.track_ratings.length)
+              ? `<div style="margin-top:6px; padding:4px 6px; background:#F4F4F4; border:1px solid #C0C0C0; font-size:10px;">
+                  <strong>TRACK SCORES:</strong> ${rev.track_ratings.map(tr => `${escapeHtml(tr.title)} (<strong>${tr.score}</strong>)`).join(" • ")}
+                </div>`
+              : "";
+
+            return `
+              <div class="win-box" style="margin-bottom:8px;">
+                <div style="background:#E0E0E0; padding:5px 6px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #808080;">
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <img src="${rev.user_pfp || makePixelCover(rev.user_handle)}" class="pfp-48" />
+                    <div>
+                      <div>${renderHandleBadge(rev.user_handle)}</div>
+                      <div style="font-size:10px; color:#404040;">${rev.date}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    ${renderScoreBadge(rev.score)}
+                    <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openStoryCardForReview('${rev.id}')">📱 STORY</button>
+                    ${canUserDelete(rev.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('reviews', '${rev.id}', '${rev.owner_secret || ""}')">[DEL]</button>` : ""}
                   </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  ${renderScoreBadge(rev.score)}
-                  ${canUserDelete(rev.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('reviews', '${rev.id}', '${rev.owner_secret || ""}')">[DEL]</button>` : ""}
+                <div style="padding:8px; background:#FFFFFF;">
+                  ${revTagsHtml ? `<div style="margin-bottom:4px;">${revTagsHtml}</div>` : ""}
+                  <div style="font-weight:bold; color:#8B0000; margin-bottom:4px;">"${escapeHtml(rev.headline)}"</div>
+                  <div style="white-space:pre-wrap; line-height:1.4;">${escapeHtml(rev.body)}</div>
+                  ${rev.fav_track ? `<div style="margin-top:6px; font-size:10px; color:#006400;"><strong>FAVORITE TRACK:</strong> ${escapeHtml(rev.fav_track)}</div>` : ""}
+                  ${revTracksHtml}
                 </div>
               </div>
-              <div style="padding:8px; background:#FFFFFF;">
-                <div style="font-weight:bold; color:#8B0000; margin-bottom:4px;">"${escapeHtml(rev.headline)}"</div>
-                <div style="white-space:pre-wrap; line-height:1.4;">${escapeHtml(rev.body)}</div>
-                ${rev.fav_track ? `<div style="margin-top:6px; font-size:10px; color:#006400;"><strong>FAVORITE TRACK:</strong> ${escapeHtml(rev.fav_track)}</div>` : ""}
-              </div>
-            </div>
-          `).join("")
+            `;
+          }).join("")
         : `<div style="padding:12px; text-align:center; background:#F8F8F8; border:1px dashed #808080;"><strong>[0 REVIEWS YET]</strong></div>`;
 
       container.innerHTML = `
         <div style="padding:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px;">
             <button class="win-btn" onclick="switchView('charts')">← BACK TO CHARTS.XLS</button>
-            ${state.adminPin ? `<button class="win-btn del-btn" onclick="deleteItem('releases', '${rel.id}', '')">[ADMIN: DELETE ALBUM]</button>` : ""}
+            <div style="display:flex; gap:6px;">
+              <button class="win-btn" onclick="openStoryCardForRelease('${rel.id}')">📱 EXPORT IG STORY CARD</button>
+              ${state.adminPin ? `<button class="win-btn del-btn" onclick="deleteItem('releases', '${rel.id}', '')">[ADMIN: DELETE ALBUM]</button>` : ""}
+            </div>
           </div>
 
           <div class="dossier-hero">
@@ -1921,6 +2445,7 @@
               <div style="font-size:10px; color:#00FF00;">${rel.type} // ${rel.year}</div>
               <h2 class="comic-header" style="font-size:20px; color:#FFFFFF;">${escapeHtml(rel.title)}</h2>
               <button class="link-btn" style="color:#FF4444; font-size:13px;" onclick="switchView('artist', '${artist.id}')">BY ${escapeHtml(artist.name)}</button>
+              ${tagsHtml ? `<div style="margin-top:4px;">${tagsHtml}</div>` : ""}
               <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; justify-content:inherit;">
                 <button class="win-btn red" onclick="openPostReviewModal('${escapeHtml(artist.name)}', '${escapeHtml(rel.title)}')">+ WRITE REVIEW</button>
                 <button class="win-btn" onclick="openNewThreadModal('RELEASE', '${escapeHtml(artist.name)}', '${escapeHtml(rel.title)}')">💬 START ALBUM FORUM</button>
@@ -1931,6 +2456,8 @@
               <div style="font-size:10px; color:#C0C0C0; margin-top:4px;">${stats.count} RATINGS</div>
             </div>
           </div>
+
+          ${trackMatrixHtml}
 
           <h3 style="margin:0 0 6px 0; font-size:12px; background:#C0C0C0; padding:5px; border:1px solid #808080;">
             💬 ALBUM DISCUSSION FORUMS (${relForums.length})
@@ -1972,7 +2499,7 @@
             <div style="padding:6px; border-bottom:1px solid #C0C0C0; display:flex; justify-content:space-between; align-items:center; gap:6px;">
               <div>
                 <button class="link-btn" onclick="openThreadViewer('${f.id}')">${escapeHtml(f.title)}</button>
-                <span style="font-size:10px; color:#404040;"> — @${escapeHtml(f.author)}</span>
+                <span style="font-size:10px; color:#404040;"> — ${renderHandleBadge(f.author)}</span>
               </div>
               <div style="display:flex; align-items:center; gap:4px;">
                 <span class="tag-pill">${(f.replies || []).length} POSTS</span>
@@ -2023,6 +2550,8 @@
 
     function renderForumsView(container, q) {
       const threads = state.forums.filter(thr => {
+        const thrTags = parseTagList(thr.tags);
+        if (state.activeTagFilter && !thrTags.includes(state.activeTagFilter)) return false;
         if (!q) return true;
         const tType = thr.target_type || thr.targetType;
         const tId = thr.target_id || thr.targetId;
@@ -2032,7 +2561,8 @@
           thr.title.toUpperCase().includes(q) ||
           thr.author.toUpperCase().includes(q) ||
           art.includes(q) ||
-          rel.includes(q)
+          rel.includes(q) ||
+          thrTags.some(t => t.includes(q))
         );
       });
 
@@ -2046,7 +2576,7 @@
       `;
 
       if (!threads.length) {
-        html += `<div style="padding:32px 16px; text-align:center;"><strong>[0 FORUM THREADS YET — START AN ARTIST OR ALBUM DISCUSSION ABOVE]</strong></div>`;
+        html += `<div style="padding:32px 16px; text-align:center;"><strong>[0 MATCHING FORUM THREADS]</strong></div>`;
         container.innerHTML = html;
         return;
       }
@@ -2055,21 +2585,23 @@
         <div class="table-scroll">
         <table class="excel-table">
           <thead>
-            <tr><th>#</th><th>TOPIC / SUBJECT</th><th>THREAD TITLE</th><th>STARTED BY</th><th>POSTS</th><th>ACTION</th></tr>
+            <tr><th>#</th><th>TOPIC / TAGS</th><th>THREAD TITLE</th><th>STARTED BY</th><th>POSTS</th><th>ACTION</th></tr>
           </thead>
           <tbody>
       `;
 
       threads.slice().reverse().forEach((thr, idx) => {
         const pfp = thr.author_pfp || thr.authorPfp || makePixelCover(thr.author);
+        const tagsHtml = parseTagList(thr.tags).map(t => `<span class="genre-pill" onclick="setTagFilter('${escapeHtml(t).replace(/'/g, "\\'")}')">${escapeHtml(t)}</span>`).join("");
+
         html += `
           <tr>
             <td class="row-num">${idx + 1}</td>
-            <td>${getForumTopicBadge(thr)}</td>
+            <td>${getForumTopicBadge(thr)} ${tagsHtml}</td>
             <td style="min-width:140px;"><button class="link-btn" style="font-size:12px;" onclick="openThreadViewer('${thr.id}')">${escapeHtml(thr.title)}</button></td>
             <td style="white-space:nowrap;">
               <img src="${pfp}" style="width:18px; height:18px; vertical-align:middle; border:1px solid #000;" />
-              <strong>@${escapeHtml(thr.author)}</strong>
+              ${renderHandleBadge(thr.author)}
             </td>
             <td><strong>${(thr.replies || []).length}</strong></td>
             <td style="white-space:nowrap;">
@@ -2088,12 +2620,20 @@
       const filtered = state.reviews.filter(rev => {
         const rel = state.releases.find(r => r.id === rev.release_id);
         const artist = rel ? getArtistById(rel.artist_id) : { name: "" };
+        const revTags = parseTagList(rev.tags);
+        if (state.activeTagFilter && !revTags.includes(state.activeTagFilter)) return false;
         if (!q) return true;
-        return rev.headline.toUpperCase().includes(q) || rev.body.toUpperCase().includes(q) || (rel && rel.title.includes(q)) || artist.name.includes(q);
+        return (
+          rev.headline.toUpperCase().includes(q) ||
+          rev.body.toUpperCase().includes(q) ||
+          (rel && rel.title.includes(q)) ||
+          artist.name.includes(q) ||
+          revTags.some(t => t.includes(q))
+        );
       });
 
       if (!filtered.length) {
-        container.innerHTML = `<div style="padding:32px 16px; text-align:center;"><strong>[0 REVIEWS YET — TAP "+ POST REVIEW" ABOVE]</strong></div>`;
+        container.innerHTML = `<div style="padding:32px 16px; text-align:center;"><strong>[0 MATCHING REVIEWS]</strong></div>`;
         return;
       }
 
@@ -2101,6 +2641,8 @@
       filtered.slice().reverse().forEach(rev => {
         const rel = state.releases.find(r => r.id === rev.release_id);
         const artist = rel ? getArtistById(rel.artist_id) : { name: "UNKNOWN" };
+        const revTagsHtml = parseTagList(rev.tags).map(t => `<span class="genre-pill" onclick="setTagFilter('${escapeHtml(t).replace(/'/g, "\\'")}')">${escapeHtml(t)}</span>`).join("");
+
         html += `
           <div class="win-box" style="margin-bottom:10px;">
             <div style="background:#D4D0C8; padding:6px 8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -2109,15 +2651,17 @@
                 <div>
                   <button class="link-btn" onclick="switchView('release', '${rel ? rel.id : ""}')">${rel ? escapeHtml(rel.title) : "RELEASE"}</button>
                   <span style="color:#8B0000; font-weight:bold;"> — ${escapeHtml(artist.name)}</span>
-                  <div style="font-size:10px;">by <strong>@${escapeHtml(rev.user_handle)}</strong> on ${rev.date}</div>
+                  <div style="font-size:10px;">by ${renderHandleBadge(rev.user_handle)} on ${rev.date}</div>
                 </div>
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
                 ${renderScoreBadge(rev.score)}
+                <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openStoryCardForReview('${rev.id}')">📱 STORY</button>
                 ${canUserDelete(rev.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('reviews', '${rev.id}', '${rev.owner_secret || ""}')">[DEL]</button>` : ""}
               </div>
             </div>
             <div style="padding:8px; background:#FFFFFF;">
+              ${revTagsHtml ? `<div style="margin-bottom:4px;">${revTagsHtml}</div>` : ""}
               <div style="font-weight:bold; color:#8B0000;">"${escapeHtml(rev.headline)}"</div>
               <div style="white-space:pre-wrap; margin-top:4px; line-height:1.4;">${escapeHtml(rev.body)}</div>
             </div>
@@ -2153,7 +2697,7 @@
                 <div style="display:flex; justify-content:space-between; gap:6px;">
                   <div>
                     <strong style="color:#8B0000;">${escapeHtml(trk.title)}</strong> — ${escapeHtml(trk.artist)}
-                    <div style="font-size:10px; color:#404040;">submitted by @${escapeHtml(trk.uploader || "anon")}</div>
+                    <div style="font-size:10px; color:#404040;">submitted by ${renderHandleBadge(trk.uploader || "anon")}</div>
                   </div>
                   <div style="display:flex; align-items:center; gap:6px;">
                     ${renderScoreBadge(avg)}
@@ -2171,7 +2715,7 @@
                 </div>
                 ${(trk.comments && trk.comments.length) ? `
                   <div style="margin-top:6px; background:#F4F4F4; padding:4px 6px; border:1px solid #C0C0C0; font-size:10px;">
-                    ${trk.comments.map(c => `<div><strong>@${escapeHtml(c.user)}:</strong> ${escapeHtml(c.text)}</div>`).join("")}
+                    ${trk.comments.map(c => `<div>${renderHandleBadge(c.user)}: ${escapeHtml(c.text)}</div>`).join("")}
                   </div>
                 ` : ""}
               </div>
@@ -2263,7 +2807,7 @@
     }
 
     /* =========================================================================
-       9. SIDEBARS, DATALISTS & UTILS
+       11. SIDEBARS, DATALISTS & UTILS
        ========================================================================= */
     function updateStatsAndSidebars() {
       const sortedArtists = state.artists.slice().sort((a, b) => a.name.localeCompare(b.name));
