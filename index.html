@@ -569,9 +569,7 @@
 
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 1: POST_REVIEW.EXE                                  -->
-  <!-- ========================================================= -->
+  <!-- MODAL 1: POST_REVIEW.EXE -->
   <div class="modal-backdrop" id="postReviewModal">
     <div class="win-box modal-window">
       <div class="win-titlebar">
@@ -583,24 +581,12 @@
           <div class="form-grid-2">
             <div class="form-row">
               <label>ARTIST NAME (AUTO-NORMALIZED TO UPPERCASE):</label>
-              <input
-                type="text"
-                id="revArtistInput"
-                list="artistDatalist"
-                oninput="scheduleCoverLookup()"
-                required
-              />
+              <input type="text" id="revArtistInput" list="artistDatalist" oninput="scheduleCoverLookup()" required />
               <datalist id="artistDatalist"></datalist>
             </div>
             <div class="form-row">
               <label>ALBUM / RELEASE TITLE:</label>
-              <input
-                type="text"
-                id="revReleaseInput"
-                list="releaseDatalist"
-                oninput="scheduleCoverLookup()"
-                required
-              />
+              <input type="text" id="revReleaseInput" list="releaseDatalist" oninput="scheduleCoverLookup()" required />
               <datalist id="releaseDatalist"></datalist>
             </div>
           </div>
@@ -662,16 +648,14 @@
 
           <div style="display:flex; justify-content:flex-end; gap:6px;">
             <button type="button" class="win-btn" onclick="closeModal('postReviewModal')">CANCEL</button>
-            <button type="submit" class="win-btn red">POST REVIEW TO COMMUNITY</button>
+            <button type="submit" id="revSubmitBtn" class="win-btn red">POST REVIEW TO COMMUNITY</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 2: CREATE_FORUM.EXE                                 -->
-  <!-- ========================================================= -->
+  <!-- MODAL 2: CREATE_FORUM.EXE -->
   <div class="modal-backdrop" id="newThreadModal">
     <div class="win-box modal-window">
       <div class="win-titlebar">
@@ -718,9 +702,7 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 3: THREAD_VIEWER.EXE                                -->
-  <!-- ========================================================= -->
+  <!-- MODAL 3: THREAD_VIEWER.EXE -->
   <div class="modal-backdrop" id="threadViewerModal">
     <div class="win-box modal-window">
       <div class="win-titlebar navy">
@@ -731,9 +713,7 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 4: UPLOAD_TRACK.EXE                                 -->
-  <!-- ========================================================= -->
+  <!-- MODAL 4: UPLOAD_TRACK.EXE -->
   <div class="modal-backdrop" id="uploadTrackModal">
     <div class="win-box modal-window">
       <div class="win-titlebar">
@@ -754,7 +734,7 @@
           </div>
           <div class="form-row">
             <label>AUDIO LINK (SOUNDCLOUD / DIRECT URL) OR SMALL FILE:</label>
-            <input type="text" id="rmmAudioUrl" placeholder="Paste SoundCloud or direct .mp3 URL (best for mobile/cloud)..." />
+            <input type="text" id="rmmAudioUrl" placeholder="Paste SoundCloud or direct .mp3 URL..." />
             <input type="file" id="rmmAudioFile" accept="audio/*" style="width:100%; margin-top:4px;" />
           </div>
           <div class="form-row">
@@ -781,17 +761,19 @@
   <script>
     /* =========================================================================
        0. SUPABASE SHARED COMMUNITY DATABASE CONFIG
-       PASTE YOUR PROJECT URL & ANON PUBLIC KEY FROM SUPABASE SETTINGS -> API
+       PASTE YOUR PROJECT URL & PUBLISHABLE KEY (STARTS WITH sb_publishable_)
        ========================================================================= */
     const SUPABASE_URL = "https://vurbkzxalcmxrsfdhtas.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_sEaWznx8_j-O0YaZ_hFjuA_o2O1-jqp";
 
-    const isCloudConfigured =
-      SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20;
-
-    const sb = isCloudConfigured
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+    window.sb = null;
+    if (
+      window.supabase &&
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_ANON_KEY.startsWith("sb_publishable_")
+    ) {
+      window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
 
     /* =========================================================================
        1. NORMALIZATION HELPERS
@@ -1068,38 +1050,40 @@
 
     async function syncFromCloud() {
       const badge = document.getElementById("cloudStatusBadge");
-      if (!sb) {
+      if (!window.sb) {
         badge.style.color = "#FF4444";
-        badge.textContent = "LOCAL MODE (ADD SUPABASE KEYS TO SHARE ACROSS DEVICES)";
+        badge.textContent = "LOCAL MODE (CHECK SUPABASE_URL & sb_publishable_ KEY)";
         return;
       }
 
       badge.style.color = "#FFFF00";
       badge.textContent = "SYNCING COMMUNITY DB...";
 
-      try {
-        const [artRes, relRes, revRes, forRes, rmmRes] = await Promise.all([
-          sb.from("artists").select("*"),
-          sb.from("releases").select("*"),
-          sb.from("reviews").select("*"),
-          sb.from("forums").select("*"),
-          sb.from("rmm_tracks").select("*")
-        ]);
+      const [artRes, relRes, revRes, forRes, rmmRes] = await Promise.all([
+        window.sb.from("artists").select("*"),
+        window.sb.from("releases").select("*"),
+        window.sb.from("reviews").select("*"),
+        window.sb.from("forums").select("*"),
+        window.sb.from("rmm_tracks").select("*")
+      ]);
 
-        if (artRes.data) state.artists = artRes.data;
-        if (relRes.data) state.releases = relRes.data;
-        if (revRes.data) state.reviews = revRes.data;
-        if (forRes.data) state.forums = forRes.data;
-        if (rmmRes.data) state.rmmTracks = rmmRes.data;
-
-        cacheLocal();
-        renderCurrentView();
-        badge.style.color = "#00FF00";
-        badge.textContent = "LIVE COMMUNITY SYNC: ONLINE";
-      } catch (err) {
+      const firstErr = artRes.error || relRes.error || revRes.error || forRes.error || rmmRes.error;
+      if (firstErr) {
         badge.style.color = "#FF4444";
-        badge.textContent = "CLOUD SYNC ERROR (USING CACHE)";
+        badge.textContent = "SYNC ERROR: " + firstErr.message;
+        return;
       }
+
+      state.artists = artRes.data || [];
+      state.releases = relRes.data || [];
+      state.reviews = revRes.data || [];
+      state.forums = forRes.data || [];
+      state.rmmTracks = rmmRes.data || [];
+
+      cacheLocal();
+      renderCurrentView();
+      badge.style.color = "#00FF00";
+      badge.textContent = "LIVE COMMUNITY SYNC: ONLINE";
     }
 
     async function ensureCanonicalArtist(rawArtistName) {
@@ -1109,7 +1093,10 @@
       if (!artist) {
         artist = { id: artId, name: normName };
         state.artists.push(artist);
-        if (sb) await sb.from("artists").upsert(artist);
+        if (window.sb) {
+          const { error } = await window.sb.from("artists").upsert(artist);
+          if (error) alert("Supabase Artist Save Error: " + error.message);
+        }
       }
       return artist;
     }
@@ -1131,10 +1118,15 @@
           cover_64px: finalCover
         };
         state.releases.push(release);
-        if (sb) await sb.from("releases").upsert(release);
+        if (window.sb) {
+          const { error } = await window.sb.from("releases").upsert(release);
+          if (error) alert("Supabase Release Save Error: " + error.message);
+        }
       } else if (coverUrlOrData) {
         release.cover_64px = coverUrlOrData;
-        if (sb) await sb.from("releases").update({ cover_64px: coverUrlOrData }).eq("id", release.id);
+        if (window.sb) {
+          await window.sb.from("releases").update({ cover_64px: coverUrlOrData }).eq("id", release.id);
+        }
       }
       return { artist, release };
     }
@@ -1212,7 +1204,7 @@
     }
 
     /* =========================================================================
-       5. MANUAL REVIEW SUBMISSION (PUSHES TO SUPABASE CLOUD)
+       5. MANUAL REVIEW SUBMISSION (PUSHES TO SUPABASE CLOUD WITH ERROR CHECK)
        ========================================================================= */
     function openPostReviewModal(presetArtist = "", presetRelease = "") {
       document.getElementById("revArtistInput").value = presetArtist;
@@ -1231,6 +1223,10 @@
 
     async function submitReview(e) {
       e.preventDefault();
+      const btn = document.getElementById("revSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "SAVING TO CLOUD...";
+
       const rawArtist = document.getElementById("revArtistInput").value;
       const rawRelease = document.getElementById("revReleaseInput").value;
       const type = document.getElementById("revTypeInput").value;
@@ -1258,10 +1254,20 @@
         date: new Date().toLocaleDateString()
       };
 
-      state.reviews.push(newRev);
-      if (sb) await sb.from("reviews").insert(newRev);
+      if (window.sb) {
+        const { error } = await window.sb.from("reviews").insert(newRev);
+        if (error) {
+          alert("Supabase Review Save Error: " + error.message);
+          btn.disabled = false;
+          btn.textContent = "POST REVIEW TO COMMUNITY";
+          return;
+        }
+      }
 
+      state.reviews.push(newRev);
       cacheLocal();
+      btn.disabled = false;
+      btn.textContent = "POST REVIEW TO COMMUNITY";
       document.getElementById("revFavTrackInput").value = "";
       document.getElementById("revHeadlineInput").value = "";
       document.getElementById("revBodyInput").value = "";
@@ -1270,7 +1276,7 @@
     }
 
     /* =========================================================================
-       6. ARTIST & ALBUM FORUMS (PUSHES TO SUPABASE CLOUD)
+       6. ARTIST & ALBUM FORUMS
        ========================================================================= */
     function openNewThreadModal(presetType = "ARTIST", presetArtist = "", presetRelease = "") {
       document.getElementById("forumTargetType").value = presetType;
@@ -1326,9 +1332,15 @@
         ]
       };
 
-      state.forums.push(thread);
-      if (sb) await sb.from("forums").insert(thread);
+      if (window.sb) {
+        const { error } = await window.sb.from("forums").insert(thread);
+        if (error) {
+          alert("Supabase Forum Save Error: " + error.message);
+          return;
+        }
+      }
 
+      state.forums.push(thread);
       cacheLocal();
       document.getElementById("forumTitleInput").value = "";
       document.getElementById("forumBodyInput").value = "";
@@ -1412,7 +1424,10 @@
         createdAt: new Date().toLocaleString()
       });
 
-      if (sb) await sb.from("forums").update({ replies: thr.replies }).eq("id", thr.id);
+      if (window.sb) {
+        const { error } = await window.sb.from("forums").update({ replies: thr.replies }).eq("id", thr.id);
+        if (error) alert("Supabase Reply Error: " + error.message);
+      }
 
       cacheLocal();
       openThreadViewer(threadId);
@@ -1883,8 +1898,14 @@
           ratings: [],
           comments: []
         };
+        if (window.sb) {
+          const { error } = await window.sb.from("rmm_tracks").insert(trackObj);
+          if (error) {
+            alert("Supabase Track Upload Error: " + error.message);
+            return;
+          }
+        }
         state.rmmTracks.push(trackObj);
-        if (sb) await sb.from("rmm_tracks").insert(trackObj);
         cacheLocal();
         closeModal("uploadTrackModal");
         switchView("ratemusic");
@@ -1909,8 +1930,9 @@
       if (s !== "") trk.ratings.push(Math.min(100, Math.max(0, Number(s))));
       if (c) trk.comments.push({ user: state.currentUser ? state.currentUser.handle : "anon", text: c });
 
-      if (sb) {
-        await sb.from("rmm_tracks").update({ ratings: trk.ratings, comments: trk.comments }).eq("id", trk.id);
+      if (window.sb) {
+        const { error } = await window.sb.from("rmm_tracks").update({ ratings: trk.ratings, comments: trk.comments }).eq("id", trk.id);
+        if (error) alert("Supabase Track Feedback Error: " + error.message);
       }
       cacheLocal();
       renderCurrentView();
