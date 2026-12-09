@@ -167,6 +167,19 @@
       color: #FFFFFF;
     }
 
+    .versus-alert-banner {
+      background: #000000;
+      border: 2px solid #00FF00;
+      color: #FFFFFF;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .spotlight-banner {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -424,11 +437,7 @@
       justify-content: space-between;
     }
 
-    .versus-arena {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 10px;
-      align-items: center;
+    .versus-card-wrap {
       background: #111111;
       border: 2px solid #8B0000;
       padding: 12px;
@@ -436,11 +445,23 @@
       color: #FFFFFF;
     }
 
+    .versus-arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
     .versus-side {
       background: #1B1B1B;
       border: 2px solid #404040;
       padding: 10px;
       text-align: center;
+    }
+
+    .versus-side.picked {
+      border-color: #00FF00;
+      box-shadow: 0 0 8px rgba(0, 255, 0, 0.35);
     }
 
     .modal-backdrop {
@@ -569,7 +590,7 @@
   <!-- TOP MARQUEE -->
   <div class="top-marquee">
     <marquee scrollamount="5">
-      *** PAK'S UNDERGROUND ARCHIVE *** LIVE COMMUNITY DATABASE // VERSUS BATTLES // TASTE COMPATIBILITY // CURATOR LEADERBOARD // PAK'S PIECES 1-OF-1 ARCHIVE ***
+      *** PAK'S UNDERGROUND ARCHIVE *** LIVE COMMUNITY DATABASE // VERSUS BATTLES // IG STORY VOTE CARDS // TASTE COMPATIBILITY // CURATOR LEADERBOARD // PAK'S PIECES ***
     </marquee>
   </div>
 
@@ -600,6 +621,9 @@
       <div class="led-counter" id="hitCounterDisplay">0,000,000</div>
     </div>
   </div>
+
+  <!-- NEW VERSUS BATTLE NOTIFICATION BANNER -->
+  <div class="versus-alert-banner" id="newVersusAlertBanner" style="display:none;"></div>
 
   <!-- FEATURED SPOTLIGHTS BANNER (ALBUM OF THE WEEK + RMM TRACK OF THE WEEK) -->
   <div class="spotlight-banner" id="spotlightBanner" style="display:none;"></div>
@@ -637,7 +661,7 @@
           <span>1/1</span>
         </div>
         <div style="background:#000000; color:#FFFFFF; padding:8px; text-align:center; border:2px inset #808080;">
-          <div style="color:#FF0000; font-weight:bold; font-size:12px;">★PAK'S PIECES*</div>
+          <div style="color:#FF0000; font-weight:bold; font-size:12px;">★ PAK'S PIECES ★</div>
           <div style="font-size:10px; color:#C0C0C0; margin:4px 0 8px 0;">1-OF-1 HAND-MODIFIED ARCHIVE GARMENTS &amp; ART</div>
           <a id="paksPiecesSidebarLink" href="https://lilpunkasskid.github.io/paks-pieces/index_3.html" target="_blank" class="win-btn green-cta" style="display:block; text-decoration:none; width:100%;">
             👕 ENTER PAK'S PIECES ↗
@@ -670,7 +694,7 @@
 
         <div class="excel-toolbar">
           <button class="win-btn active-tab" id="tabCharts" onclick="switchView('charts')">🏆 CHARTS.XLS</button>
-          <button class="win-btn" id="tabVersus" onclick="switchView('versus')">⚔️ VERSUS.EXE</button>
+          <button class="win-btn" id="tabVersus" onclick="switchView('versus')">⚔️ VERSUS.EXE <span id="versusNewBadge" style="display:none; color:#FF0000; font-weight:bold;">[NEW]</span></button>
           <button class="win-btn" id="tabCritics" onclick="switchView('critics')">👑 CURATORS.XLS</button>
           <button class="win-btn" id="tabForums" onclick="switchView('forums')">💬 FORUMS.EXE</button>
           <button class="win-btn" id="tabReviews" onclick="switchView('reviews')">📝 REVIEWS.XLS</button>
@@ -1385,7 +1409,7 @@
     }
 
     /* =========================================================================
-       3. CLOUD SYNC ENGINE (SUPABASE) + SPOTLIGHTS + VERSUS BATTLES
+       3. CLOUD SYNC ENGINE (SUPABASE) + SPOTLIGHTS + VERSUS BATTLES & ALERTS
        ========================================================================= */
     const LOCAL_KEYS = {
       ARTISTS: "pak_cloud_cache_artists",
@@ -1395,6 +1419,7 @@
       RMM: "pak_cloud_cache_rmm",
       PROFILES: "pak_cloud_cache_profiles",
       VERSUS: "pak_cloud_cache_versus",
+      SEEN_VERSUS: "pak_seen_versus_ids_v1",
       USER: "pak_local_session_user_v2",
       ADMIN_PIN: "pak_admin_session_pin_v1"
     };
@@ -1407,6 +1432,8 @@
       rmmTracks: JSON.parse(localStorage.getItem(LOCAL_KEYS.RMM)) || [],
       profiles: JSON.parse(localStorage.getItem(LOCAL_KEYS.PROFILES)) || [],
       versusBattles: JSON.parse(localStorage.getItem(LOCAL_KEYS.VERSUS)) || [],
+      seenVersusIds: JSON.parse(localStorage.getItem(LOCAL_KEYS.SEEN_VERSUS)) || [],
+      localVersusChoices: JSON.parse(localStorage.getItem("pak_local_vs_choices_v1")) || {},
       currentUser: JSON.parse(localStorage.getItem(LOCAL_KEYS.USER)) || null,
       adminPin: sessionStorage.getItem(LOCAL_KEYS.ADMIN_PIN) || "",
       hits: 0,
@@ -1432,9 +1459,53 @@
         localStorage.setItem(LOCAL_KEYS.RMM, JSON.stringify(state.rmmTracks));
         localStorage.setItem(LOCAL_KEYS.PROFILES, JSON.stringify(state.profiles));
         localStorage.setItem(LOCAL_KEYS.VERSUS, JSON.stringify(state.versusBattles));
+        localStorage.setItem(LOCAL_KEYS.SEEN_VERSUS, JSON.stringify(state.seenVersusIds));
+        localStorage.setItem("pak_local_vs_choices_v1", JSON.stringify(state.localVersusChoices));
         localStorage.setItem(LOCAL_KEYS.USER, JSON.stringify(state.currentUser));
       } catch (e) {}
       updateStatsAndSidebars();
+    }
+
+    function markAllVersusAsSeen() {
+      const ids = state.versusBattles.map(b => b.id);
+      state.seenVersusIds = Array.from(new Set([...state.seenVersusIds, ...ids]));
+      cacheLocal();
+      updateVersusNotifications();
+    }
+
+    function updateVersusNotifications() {
+      const mySecret = getCurrentOwnerSecret();
+      const unseenBattles = state.versusBattles.filter(
+        b => !state.seenVersusIds.includes(b.id) && !(b.voter_secrets || []).includes(mySecret)
+      );
+
+      const tabBadge = document.getElementById("versusNewBadge");
+      const alertBanner = document.getElementById("newVersusAlertBanner");
+
+      if (unseenBattles.length > 0 && state.currentView !== "versus") {
+        if (tabBadge) tabBadge.style.display = "inline";
+        const latest = unseenBattles[unseenBattles.length - 1];
+        const relA = state.releases.find(r => r.id === latest.release_a_id);
+        const relB = state.releases.find(r => r.id === latest.release_b_id);
+        const matchupText = relA && relB
+          ? `${escapeHtml(relA.title)} VS ${escapeHtml(relB.title)}`
+          : `${unseenBattles.length} NEW 1V1 MATCHUP${unseenBattles.length > 1 ? "S" : ""}`;
+
+        alertBanner.style.display = "flex";
+        alertBanner.innerHTML = `
+          <div>
+            <span class="blink" style="color:#00FF00; font-weight:bold;">⚔️ NEW VERSUS BATTLE POSTED:</span>
+            <strong style="margin-left:6px; color:#FF4444;">${matchupText}</strong>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="win-btn red" onclick="switchView('versus')">VOTE &amp; SHARE ON IG →</button>
+            <button class="win-btn" onclick="markAllVersusAsSeen()">DISMISS</button>
+          </div>
+        `;
+      } else {
+        if (tabBadge) tabBadge.style.display = "none";
+        alertBanner.style.display = "none";
+      }
     }
 
     function renderHitCounter(num) {
@@ -1488,7 +1559,10 @@
               <button class="link-btn" style="color:#FFFFFF; font-size:14px;" onclick="switchView('release', '${rel.id}')">${escapeHtml(rel.title)}</button><br/>
               <button class="link-btn" style="color:#FF4444; font-size:11px;" onclick="switchView('artist', '${art.id}')">${escapeHtml(art.name)}</button>
             </div>
-            <div>${renderScoreBadge(stats.avg)}</div>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+              ${renderScoreBadge(stats.avg)}
+              <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openStoryCardForSpotlightRelease('${rel.id}')">📱 IG</button>
+            </div>
           </div>
         `;
       }
@@ -1504,7 +1578,10 @@
               <div style="font-weight:bold; color:#FFFFFF; font-size:13px;">${escapeHtml(trk.title)} — ${escapeHtml(trk.artist)}</div>
               <div style="font-size:10px; color:#C0C0C0;">by @${escapeHtml(trk.uploader || "anon")} // <a href="${escapeHtml(trk.audio_src || "#")}" target="_blank" style="color:#00FF00;">LISTEN ↗</a></div>
             </div>
-            <div>${renderScoreBadge(avg)}</div>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+              ${renderScoreBadge(avg)}
+              <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openStoryCardForSpotlightTrack('${trk.id}')">📱 IG</button>
+            </div>
           </div>
         `;
       }
@@ -1557,6 +1634,7 @@
 
       cacheLocal();
       renderSpotlightBanner();
+      updateVersusNotifications();
       renderAuthPanel();
       renderCurrentView();
       badge.style.color = "#00FF00";
@@ -2068,8 +2146,11 @@
         battle.voter_secrets = [...(battle.voter_secrets || []), mySecret];
       }
 
+      state.localVersusChoices[battleId] = side;
+      markAllVersusAsSeen();
       cacheLocal();
       renderCurrentView();
+      openStoryCardForVersus(battleId, side);
     }
 
     async function toggleVerifiedBadge() {
@@ -2166,11 +2247,11 @@
     }
 
     /* =========================================================================
-       6. IG STORY SCORECARD GENERATOR & NATIVE MOBILE SHARE SHEET
+       6. IG STORY SCORECARD GENERATOR (REVIEWS, SPOTLIGHTS & VERSUS VOTES)
        ========================================================================= */
     async function shareStoryCardNative() {
       const shareUrl = window.location.origin + window.location.pathname;
-      const shareText = `${state.latestStoryTitle} — rated on Pak's Underground Archive (@lilpunkasskid) ${shareUrl}`;
+      const shareText = `${state.latestStoryTitle} — Pak's Underground Archive (@lilpunkasskid) ${shareUrl}`;
 
       if (state.latestStoryBlob && navigator.canShare) {
         const file = new File([state.latestStoryBlob], state.latestStoryFilename, { type: "image/png" });
@@ -2233,7 +2314,7 @@
 
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "bold 30px monospace";
-      ctx.fillText("PAK'S UNDERGROUND ARCHIVE // SCORECARD.EXE", wx + 28, wy + 52);
+      ctx.fillText(options.headerLabel || "PAK'S UNDERGROUND ARCHIVE // SCORECARD.EXE", wx + 28, wy + 52);
 
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(wx + 24, wy + 96, ww - 48, wh - 120);
@@ -2262,7 +2343,7 @@
 
         ctx.fillStyle = "#C0C0C0";
         ctx.font = "bold 28px monospace";
-        ctx.fillText("ARCHIVE SCORE", sx + sw / 2, sy + 315);
+        ctx.fillText(options.scoreSubtitle || "ARCHIVE SCORE", sx + sw / 2, sy + 315);
         ctx.fillStyle = "#FF0000";
         ctx.font = "bold 24px monospace";
         ctx.fillText(`${options.type || "ALBUM"} // ${options.year || "2025"}`, sx + sw / 2, sy + 365);
@@ -2292,7 +2373,7 @@
         if (options.headline) {
           ctx.fillStyle = "#8B0000";
           ctx.font = "bold 32px monospace";
-          ctx.fillText("VERDICT:", 140, cursorY);
+          ctx.fillText(options.verdictLabel || "VERDICT:", 140, cursorY);
           cursorY += 46;
 
           ctx.fillStyle = "#000000";
@@ -2319,7 +2400,7 @@
         if (options.favTrack) {
           ctx.fillStyle = "#006400";
           ctx.font = "bold 30px monospace";
-          ctx.fillText("STANDOUT TRACK: " + String(options.favTrack).slice(0, 28), 140, cursorY + 15);
+          ctx.fillText(String(options.favTrack).slice(0, 36), 140, cursorY + 15);
           cursorY += 65;
         }
 
@@ -2335,7 +2416,7 @@
 
         ctx.fillStyle = "#FFFFFF";
         ctx.font = "bold 26px monospace";
-        ctx.fillText("IG: @LILPUNKASSKID // RATE ON THE ARCHIVE", 170, 1560);
+        ctx.fillText("IG: @LILPUNKASSKID // VOTE ON THE ARCHIVE", 170, 1560);
 
         ctx.fillStyle = "#FF4444";
         ctx.font = "22px monospace";
@@ -2344,7 +2425,7 @@
         const dataUrl = canvas.toDataURL("image/png");
         const fileName = `${slugify(options.artist || "pak")}_${slugify(options.release || "score")}_story.png`;
         state.latestStoryFilename = fileName;
-        state.latestStoryTitle = `${options.artist} - ${options.release} (${numScore !== null ? numScore + "/100" : "N/A"})`;
+        state.latestStoryTitle = `${options.artist} - ${options.release}`;
 
         canvas.toBlob((blob) => {
           state.latestStoryBlob = blob;
@@ -2368,6 +2449,225 @@
       img.src = options.coverSrc || makePixelCover(options.release || "ARCHIVE");
     }
 
+    function openStoryCardForVersus(battleId, pickedSide = "") {
+      const battle = state.versusBattles.find(b => b.id === battleId);
+      if (!battle) return;
+      const relA = state.releases.find(r => r.id === battle.release_a_id) || { title: "CONTENDER A", cover_64px: "" };
+      const relB = state.releases.find(r => r.id === battle.release_b_id) || { title: "CONTENDER B", cover_64px: "" };
+      const artA = getArtistById(relA.artist_id);
+      const artB = getArtistById(relB.artist_id);
+
+      const chosen = pickedSide || state.localVersusChoices[battleId] || "";
+      const totalVotes = (battle.votes_a || 0) + (battle.votes_b || 0);
+      const pctA = totalVotes ? Math.round(((battle.votes_a || 0) / totalVotes) * 100) : 50;
+      const pctB = totalVotes ? 100 - pctA : 50;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = "rgba(255, 0, 0, 0.08)";
+      for (let y = 0; y < 1920; y += 8) ctx.fillRect(0, y, 1080, 3);
+
+      const wx = 70, wy = 180, ww = 940, wh = 1520;
+      ctx.fillStyle = "#C0C0C0";
+      ctx.fillRect(wx, wy, ww, wh);
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(wx, wy, ww, wh);
+
+      const grad = ctx.createLinearGradient(wx, wy, wx + ww, wy);
+      grad.addColorStop(0, "#8B0000");
+      grad.addColorStop(1, "#FF0000");
+      ctx.fillStyle = grad;
+      ctx.fillRect(wx + 8, wy + 8, ww - 16, 68);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 30px monospace";
+      ctx.fillText("PAK'S UNDERGROUND ARCHIVE // VERSUS_VOTE.EXE", wx + 28, wy + 52);
+
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(wx + 24, wy + 96, ww - 48, wh - 120);
+
+      const loadImg = (src, fallbackSeed) => new Promise(resolve => {
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => resolve(im);
+        im.onerror = () => {
+          const fb = new Image();
+          fb.onload = () => resolve(fb);
+          fb.src = makePixelCover(fallbackSeed);
+        };
+        im.src = src || makePixelCover(fallbackSeed);
+      });
+
+      Promise.all([
+        loadImg(relA.cover_64px, relA.title),
+        loadImg(relB.cover_64px, relB.title)
+      ]).then(([imgA, imgB]) => {
+        // Left Contender Box (A)
+        ctx.fillStyle = "#1B1B1B";
+        ctx.fillRect(120, 330, 380, 740);
+        ctx.strokeStyle = chosen === "A" ? "#00FF00" : "#808080";
+        ctx.lineWidth = chosen === "A" ? 8 : 4;
+        ctx.strokeRect(120, 330, 380, 740);
+
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(imgA, 150, 360, 320, 320);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 30px monospace";
+        ctx.fillText(String(relA.title).slice(0, 16), 310, 735);
+        ctx.fillStyle = "#FF4444";
+        ctx.font = "bold 24px monospace";
+        ctx.fillText(String(artA.name).slice(0, 18), 310, 775);
+
+        ctx.fillStyle = "#00FF00";
+        ctx.font = "bold 54px monospace";
+        ctx.fillText(`${pctA}%`, 310, 865);
+        ctx.fillStyle = "#C0C0C0";
+        ctx.font = "22px monospace";
+        ctx.fillText(`${battle.votes_a || 0} VOTES`, 310, 905);
+
+        if (chosen === "A") {
+          ctx.fillStyle = "#00FF00";
+          ctx.fillRect(150, 955, 320, 64);
+          ctx.fillStyle = "#000000";
+          ctx.font = "bold 30px monospace";
+          ctx.fillText("✔ MY VOTE", 310, 998);
+        }
+
+        // VS Divider
+        ctx.fillStyle = "#FF0000";
+        ctx.font = "bold 54px monospace";
+        ctx.fillText("VS", 540, 690);
+
+        // Right Contender Box (B)
+        ctx.fillStyle = "#1B1B1B";
+        ctx.fillRect(580, 330, 380, 740);
+        ctx.strokeStyle = chosen === "B" ? "#00FF00" : "#808080";
+        ctx.lineWidth = chosen === "B" ? 8 : 4;
+        ctx.strokeRect(580, 330, 380, 740);
+
+        ctx.drawImage(imgB, 610, 360, 320, 320);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 30px monospace";
+        ctx.fillText(String(relB.title).slice(0, 16), 770, 735);
+        ctx.fillStyle = "#FF4444";
+        ctx.font = "bold 24px monospace";
+        ctx.fillText(String(artB.name).slice(0, 18), 770, 775);
+
+        ctx.fillStyle = "#00FF00";
+        ctx.font = "bold 54px monospace";
+        ctx.fillText(`${pctB}%`, 770, 865);
+        ctx.fillStyle = "#C0C0C0";
+        ctx.font = "22px monospace";
+        ctx.fillText(`${battle.votes_b || 0} VOTES`, 770, 905);
+
+        if (chosen === "B") {
+          ctx.fillStyle = "#00FF00";
+          ctx.fillRect(610, 955, 320, 64);
+          ctx.fillStyle = "#000000";
+          ctx.font = "bold 30px monospace";
+          ctx.fillText("✔ MY VOTE", 770, 998);
+        }
+
+        // Headline Callout
+        ctx.fillStyle = "#FFFF00";
+        ctx.font = "bold 34px monospace";
+        const winnerTitle = chosen === "A" ? relA.title : chosen === "B" ? relB.title : `${relA.title} VS ${relB.title}`;
+        ctx.fillText(chosen ? `I PICKED ${String(winnerTitle).slice(0, 22)}!` : "WHICH ONE CLEARS? VOTE NOW", 540, 1185);
+
+        ctx.fillStyle = "#C0C0C0";
+        ctx.font = "26px monospace";
+        ctx.fillText(`TOTAL COMMUNITY VOTES: ${totalVotes}`, 540, 1245);
+
+        // Footer Receipt Stamp
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(140, 1450, 800, 175);
+        ctx.strokeStyle = "#FF0000";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(140, 1450, 800, 175);
+
+        const voterName = state.currentUser ? state.currentUser.handle : "COMMUNITY_VOTER";
+        ctx.fillStyle = "#00FF00";
+        ctx.font = "bold 30px monospace";
+        ctx.fillText(`VOTED BY: @${voterName}`, 170, 1510);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 26px monospace";
+        ctx.fillText("IG: @LILPUNKASSKID // CAST YOUR VOTE LIVE", 170, 1560);
+
+        ctx.fillStyle = "#FF4444";
+        ctx.font = "22px monospace";
+        ctx.fillText(window.location.origin + window.location.pathname, 170, 1602);
+
+        const dataUrl = canvas.toDataURL("image/png");
+        const fileName = `versus_${slugify(relA.title)}_vs_${slugify(relB.title)}.png`;
+        state.latestStoryFilename = fileName;
+        state.latestStoryTitle = `${relA.title} VS ${relB.title} — 1v1 Battle`;
+
+        canvas.toBlob((blob) => {
+          state.latestStoryBlob = blob;
+        }, "image/png");
+
+        document.getElementById("storyCardPreviewImg").src = dataUrl;
+        const dl = document.getElementById("storyCardDownloadBtn");
+        dl.href = dataUrl;
+        dl.download = fileName;
+        openModal("storyCardModal");
+      });
+    }
+
+    function openStoryCardForSpotlightRelease(releaseId) {
+      const rel = state.releases.find(r => r.id === releaseId);
+      if (!rel) return;
+      const artist = getArtistById(rel.artist_id);
+      const stats = getReleaseStats(rel.id);
+      generateStoryCard({
+        headerLabel: "PAK'S ARCHIVE // ALBUM OF THE WEEK",
+        artist: artist.name,
+        release: rel.title,
+        type: rel.type,
+        year: rel.year,
+        score: stats.avg,
+        scoreSubtitle: "WEEKLY SPOTLIGHT",
+        verdictLabel: "FEATURED PICK:",
+        headline: "OFFICIAL ADMIN ALBUM OF THE WEEK",
+        favTrack: `${stats.count} COMMUNITY REVIEWS LOGGED`,
+        reviewer: "LILPUNKASSKID",
+        coverSrc: rel.cover_64px,
+        tags: getReleaseTags(rel.id).slice(0, 3).join(", ")
+      });
+    }
+
+    function openStoryCardForSpotlightTrack(trackId) {
+      const trk = state.rmmTracks.find(t => t.id === trackId);
+      if (!trk) return;
+      const avg = trk.ratings?.length ? Math.round(trk.ratings.reduce((a, b) => a + b, 0) / trk.ratings.length) : null;
+      generateStoryCard({
+        headerLabel: "RATE MY MUSIC // TRACK OF THE WEEK",
+        artist: trk.artist,
+        release: trk.title,
+        type: "DEMO / TRACK",
+        year: "2026",
+        score: avg,
+        scoreSubtitle: "RMM SCORE",
+        verdictLabel: "TRACK NOTES:",
+        headline: trk.notes,
+        favTrack: `SUBMITTED BY @${trk.uploader || "ANON"}`,
+        reviewer: "LILPUNKASSKID",
+        coverSrc: trk.cover,
+        tags: "#RATEMYMUSIC, #UNDERGROUND"
+      });
+    }
+
     function openStoryCardForReview(reviewId) {
       const rev = state.reviews.find(r => r.id === reviewId);
       if (!rev) return;
@@ -2380,7 +2680,7 @@
         year: rel.year,
         score: rev.score,
         headline: rev.headline,
-        favTrack: rev.fav_track,
+        favTrack: rev.fav_track ? `STANDOUT TRACK: ${rev.fav_track}` : "",
         reviewer: rev.user_handle,
         coverSrc: rel.cover_64px,
         tags: rev.tags
@@ -2400,7 +2700,7 @@
         year: rel.year,
         score: stats.avg,
         headline: `${stats.count} COMMUNITY RATINGS LOGGED`,
-        favTrack: topTrack ? `${topTrack.title} (${topTrack.avg}/100)` : "",
+        favTrack: topTrack ? `TOP TRACK: ${topTrack.title} (${topTrack.avg}/100)` : "",
         reviewer: state.currentUser ? state.currentUser.handle : "COMMUNITY_CONSENSUS",
         coverSrc: rel.cover_64px,
         tags: getReleaseTags(rel.id).slice(0, 3).join(", ")
@@ -2936,7 +3236,7 @@
     }
 
     /* =========================================================================
-       10. VIEWS: CHARTS (+ POLARIZING), VERSUS, CURATORS, FORUMS, REVIEWS, PROFILES
+       10. VIEWS: CHARTS, VERSUS, CURATORS, FORUMS, REVIEWS, PROFILES
        ========================================================================= */
     function getArtistById(id) {
       return state.artists.find(a => a.id === id) || { id, name: "UNKNOWN" };
@@ -2979,6 +3279,7 @@
       if (view === "release") state.selectedReleaseId = id;
       if (view === "artist") state.selectedArtistId = id;
       if (view === "user") state.selectedUserHandle = id;
+      if (view === "versus") markAllVersusAsSeen();
 
       ["tabCharts", "tabVersus", "tabCritics", "tabForums", "tabReviews", "tabRateMusic"].forEach(tid => {
         const el = document.getElementById(tid);
@@ -3047,7 +3348,7 @@
       const mySecret = getCurrentOwnerSecret();
       let html = `
         <div style="padding:8px; background:#111111; color:#FFFFFF; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:2px solid #8B0000;">
-          <div><strong style="color:#00FF00;">VERSUS.EXE</strong> — Admin-curated 1v1 album matchups. Vote which project clears.</div>
+          <div><strong style="color:#00FF00;">VERSUS.EXE</strong> — Admin-curated 1v1 album matchups. Vote &amp; share your pick on IG Story.</div>
           ${state.adminPin ? `<button class="win-btn red" onclick="openAdminCuratorModal()">+ NEW 1V1 MATCHUP</button>` : ""}
         </div>
       `;
@@ -3069,31 +3370,38 @@
         const pctA = totalVotes ? Math.round(((battle.votes_a || 0) / totalVotes) * 100) : 50;
         const pctB = totalVotes ? 100 - pctA : 50;
         const hasVoted = (battle.voter_secrets || []).includes(mySecret);
+        const chosenSide = state.localVersusChoices[battle.id] || "";
 
         html += `
-          <div class="versus-arena">
-            <div class="versus-side">
-              <img src="${relA.cover_64px || makePixelCover(relA.title)}" class="cover-64" style="width:84px; height:84px; margin:0 auto 8px auto; cursor:pointer;" onclick="switchView('release', '${relA.id}')" />
-              <div><button class="link-btn" style="color:#FFFFFF; font-size:14px; text-align:center;" onclick="switchView('release', '${relA.id}')">${escapeHtml(relA.title)}</button></div>
-              <div style="color:#FF4444; font-size:11px; margin-bottom:8px;">${escapeHtml(artA.name)}</div>
-              <button class="win-btn ${hasVoted ? "" : "red"}" style="width:100%;" ${hasVoted ? "disabled" : ""} onclick="voteInVersus('${battle.id}', 'A')">
-                ${hasVoted ? `VOTED (${pctA}% // ${battle.votes_a || 0})` : `VOTE ${escapeHtml(relA.title)}`}
-              </button>
+          <div class="versus-card-wrap">
+            <div class="versus-arena">
+              <div class="versus-side ${chosenSide === "A" ? "picked" : ""}">
+                <img src="${relA.cover_64px || makePixelCover(relA.title)}" class="cover-64" style="width:84px; height:84px; margin:0 auto 8px auto; cursor:pointer;" onclick="switchView('release', '${relA.id}')" />
+                <div><button class="link-btn" style="color:#FFFFFF; font-size:14px; text-align:center;" onclick="switchView('release', '${relA.id}')">${escapeHtml(relA.title)}</button></div>
+                <div style="color:#FF4444; font-size:11px; margin-bottom:8px;">${escapeHtml(artA.name)}</div>
+                <button class="win-btn ${hasVoted ? "" : "red"}" style="width:100%;" ${hasVoted ? "disabled" : ""} onclick="voteInVersus('${battle.id}', 'A')">
+                  ${hasVoted ? `${chosenSide === "A" ? "✔ " : ""}${pctA}% (${battle.votes_a || 0} VOTES)` : `VOTE ${escapeHtml(relA.title)}`}
+                </button>
+              </div>
+
+              <div style="text-align:center;">
+                <div class="comic-header" style="font-size:24px; color:#FF0000;">VS</div>
+                <div style="font-size:10px; color:#00FF00; margin-top:4px;">${totalVotes} VOTES</div>
+                ${state.adminPin ? `<button class="win-btn del-btn" style="margin-top:8px;" onclick="deleteVersusBattle('${battle.id}')">[DEL]</button>` : ""}
+              </div>
+
+              <div class="versus-side ${chosenSide === "B" ? "picked" : ""}">
+                <img src="${relB.cover_64px || makePixelCover(relB.title)}" class="cover-64" style="width:84px; height:84px; margin:0 auto 8px auto; cursor:pointer;" onclick="switchView('release', '${relB.id}')" />
+                <div><button class="link-btn" style="color:#FFFFFF; font-size:14px; text-align:center;" onclick="switchView('release', '${relB.id}')">${escapeHtml(relB.title)}</button></div>
+                <div style="color:#FF4444; font-size:11px; margin-bottom:8px;">${escapeHtml(artB.name)}</div>
+                <button class="win-btn ${hasVoted ? "" : "red"}" style="width:100%;" ${hasVoted ? "disabled" : ""} onclick="voteInVersus('${battle.id}', 'B')">
+                  ${hasVoted ? `${chosenSide === "B" ? "✔ " : ""}${pctB}% (${battle.votes_b || 0} VOTES)` : `VOTE ${escapeHtml(relB.title)}`}
+                </button>
+              </div>
             </div>
 
-            <div style="text-align:center;">
-              <div class="comic-header" style="font-size:24px; color:#FF0000;">VS</div>
-              <div style="font-size:10px; color:#00FF00; margin-top:4px;">${totalVotes} VOTES</div>
-              ${state.adminPin ? `<button class="win-btn del-btn" style="margin-top:8px;" onclick="deleteVersusBattle('${battle.id}')">[DEL]</button>` : ""}
-            </div>
-
-            <div class="versus-side">
-              <img src="${relB.cover_64px || makePixelCover(relB.title)}" class="cover-64" style="width:84px; height:84px; margin:0 auto 8px auto; cursor:pointer;" onclick="switchView('release', '${relB.id}')" />
-              <div><button class="link-btn" style="color:#FFFFFF; font-size:14px; text-align:center;" onclick="switchView('release', '${relB.id}')">${escapeHtml(relB.title)}</button></div>
-              <div style="color:#FF4444; font-size:11px; margin-bottom:8px;">${escapeHtml(artB.name)}</div>
-              <button class="win-btn ${hasVoted ? "" : "red"}" style="width:100%;" ${hasVoted ? "disabled" : ""} onclick="voteInVersus('${battle.id}', 'B')">
-                ${hasVoted ? `VOTED (${pctB}% // ${battle.votes_b || 0})` : `VOTE ${escapeHtml(relB.title)}`}
-              </button>
+            <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+              <button class="win-btn green-cta" style="font-size:10px;" onclick="openStoryCardForVersus('${battle.id}', '${chosenSide}')">📱 POST VOTE / BATTLE TO IG STORY</button>
             </div>
           </div>
         `;
@@ -3222,7 +3530,6 @@
 
       const userThreadsCount = state.forums.filter(f => String(f.author || "").trim().toLowerCase() === targetLower).length;
 
-      // Social Links (IG & SoundCloud)
       const igUrl = prof && prof.ig_handle ? formatInstagramUrl(prof.ig_handle) : "";
       const scUrl = prof && prof.sc_url ? prof.sc_url : "";
       const socialsHtml = (igUrl || scUrl || isMe) ? `
@@ -3240,7 +3547,6 @@
         </div>
       ` : "";
 
-      // Taste Compatibility Box (when logged in and viewing someone else's profile)
       let tasteHtml = "";
       if (state.currentUser && !isMe) {
         const taste = computeTasteCompatibility(state.currentUser.handleLower, targetLower);
@@ -4013,6 +4319,7 @@
     renderAdminPanel();
     updateStatsAndSidebars();
     renderSpotlightBanner();
+    updateVersusNotifications();
     renderCurrentView();
     recordAndLoadHitsAndSpotlights();
     syncFromCloud();
