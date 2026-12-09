@@ -167,6 +167,23 @@
       color: #FFFFFF;
     }
 
+    .spotlight-banner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .spotlight-card {
+      background: #111111;
+      border: 2px solid #FF0000;
+      color: #FFFFFF;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .led-counter {
       background: #000000;
       border: 2px inset var(--win-dark);
@@ -352,6 +369,16 @@
       cursor: pointer;
     }
 
+    .polarizing-pill {
+      display: inline-block;
+      background: #FFFF00;
+      color: #000000;
+      border: 1px solid #FF0000;
+      padding: 1px 4px;
+      font-size: 9px;
+      font-weight: bold;
+    }
+
     .genre-pill {
       display: inline-block;
       background: #FFFFFF;
@@ -380,7 +407,7 @@
       vertical-align: middle;
     }
 
-    .top3-grid {
+    .top3-grid, .similar-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
@@ -395,6 +422,25 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+    }
+
+    .versus-arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      background: #111111;
+      border: 2px solid #8B0000;
+      padding: 12px;
+      margin-bottom: 12px;
+      color: #FFFFFF;
+    }
+
+    .versus-side {
+      background: #1B1B1B;
+      border: 2px solid #404040;
+      padding: 10px;
+      text-align: center;
     }
 
     .modal-backdrop {
@@ -499,6 +545,7 @@
       .col-center { order: 1; }
       .col-right  { order: 2; }
       .col-left   { order: 3; }
+      .spotlight-banner { grid-template-columns: 1fr; }
       .header-bar { padding: 8px; }
       .comic-header { font-size: 17px !important; }
       .win-btn { min-height: 36px; padding: 6px 10px; font-size: 12px; }
@@ -510,7 +557,7 @@
       }
       .excel-toolbar { display: grid; grid-template-columns: 1fr 1fr; }
       .excel-toolbar .toolbar-spacer { display: none; }
-      .form-grid-2, .form-grid-3, .top3-grid { grid-template-columns: 1fr; }
+      .form-grid-2, .form-grid-3, .top3-grid, .similar-grid, .versus-arena { grid-template-columns: 1fr; }
       .dossier-hero { flex-direction: column; text-align: center; }
       .modal-backdrop { padding: 4px; align-items: flex-end; }
       .modal-window { max-height: 94vh; }
@@ -522,7 +569,7 @@
   <!-- TOP MARQUEE -->
   <div class="top-marquee">
     <marquee scrollamount="5">
-      *** PAK'S UNDERGROUND ARCHIVE *** LIVE COMMUNITY DATABASE // DIRECT IG &amp; SOCIAL STORY SHARE // USER TOP 3 PROFILES // SUBGENRE TAGS // VERIFIED ARTISTS ***
+      *** PAK'S UNDERGROUND ARCHIVE *** LIVE COMMUNITY DATABASE // VERSUS BATTLES // TASTE COMPATIBILITY // CURATOR LEADERBOARD // PAK'S PIECES 1-OF-1 ARCHIVE ***
     </marquee>
   </div>
 
@@ -544,7 +591,7 @@
           PAK'S UNDERGROUND ARCHIVE <span class="blink" style="font-size:12px; color:#00FF00;">[FOLLOW ME ON IG @LILPUNKASSKID plz &lt;3]</span>
         </h1>
         <div style="color:#C0C0C0; font-size:11px;">
-          RATE ARTISTS, USER RANKING PROFILES &amp; FORUMS // <span id="cloudStatusBadge" style="color:#FFFF00;">CONNECTING TO CLOUD...</span>
+          RATE ARTISTS, 1V1 VERSUS BATTLES, TASTE MATCH &amp; CURATOR RANKS // <span id="cloudStatusBadge" style="color:#FFFF00;">CONNECTING TO CLOUD...</span>
         </div>
       </div>
     </div>
@@ -553,6 +600,9 @@
       <div class="led-counter" id="hitCounterDisplay">0,000,000</div>
     </div>
   </div>
+
+  <!-- FEATURED SPOTLIGHTS BANNER (ALBUM OF THE WEEK + RMM TRACK OF THE WEEK) -->
+  <div class="spotlight-banner" id="spotlightBanner" style="display:none;"></div>
 
   <!-- 3-COLUMN WORKSPACE -->
   <div class="grid-layout">
@@ -577,7 +627,22 @@
           <span>🎤 C:\ARTISTS\ [A-Z]</span>
           <span>[DIR]</span>
         </div>
-        <div class="win-inset" id="artistSidebarList" style="max-height:240px; overflow-y:auto; padding:4px;"></div>
+        <div class="win-inset" id="artistSidebarList" style="max-height:220px; overflow-y:auto; padding:4px;"></div>
+      </div>
+
+      <!-- PAK'S PIECES CROSS-LINK -->
+      <div class="win-box" style="border-color:#FF0000;">
+        <div class="win-titlebar">
+          <span>🧥 PAKS_PIECES.EXE</span>
+          <span>1/1</span>
+        </div>
+        <div style="background:#000000; color:#FFFFFF; padding:8px; text-align:center; border:2px inset #808080;">
+          <div style="color:#FF0000; font-weight:bold; font-size:12px;">★ PAK'S PIECES ★</div>
+          <div style="font-size:10px; color:#C0C0C0; margin:4px 0 8px 0;">1-OF-1 HAND-MODIFIED ARCHIVE GARMENTS &amp; ART</div>
+          <a id="paksPiecesSidebarLink" href="https://lilpunkasskid.github.io/paks-pieces/index_3.html" target="_blank" class="win-btn green-cta" style="display:block; text-decoration:none; width:100%;">
+            👕 ENTER PAK'S PIECES ↗
+          </a>
+        </div>
       </div>
 
       <div class="win-box" style="border-color:#FF0000;">
@@ -586,7 +651,7 @@
           <span>★</span>
         </div>
         <div style="background:#000000; color:#FFFFFF; padding:8px; text-align:center; border:2px inset #808080;">
-          <div class="blink" style="color:#FF0000; font-weight:bold; font-size:12px;">★PAK'S PUNCHING PLAYLIST★</div>
+          <div class="blink" style="color:#FF0000; font-weight:bold; font-size:12px;">★ PAK'S PUNCHING PLAYLIST ★</div>
           <div style="font-size:10px; color:#00FF00; margin:4px 0 8px 0;">CURATED UNDERGROUND ROTATION</div>
           <a href="https://on.soundcloud.com/7X8Gn0lQ8CZ6msMg8n" target="_blank" class="win-btn red" style="display:block; text-decoration:none; width:100%;">
             ▶ OPEN ON SOUNDCLOUD ↗
@@ -605,12 +670,13 @@
 
         <div class="excel-toolbar">
           <button class="win-btn active-tab" id="tabCharts" onclick="switchView('charts')">🏆 CHARTS.XLS</button>
+          <button class="win-btn" id="tabVersus" onclick="switchView('versus')">⚔️ VERSUS.EXE</button>
+          <button class="win-btn" id="tabCritics" onclick="switchView('critics')">👑 CURATORS.XLS</button>
           <button class="win-btn" id="tabForums" onclick="switchView('forums')">💬 FORUMS.EXE</button>
-          <button class="win-btn" id="tabReviews" onclick="switchView('reviews')">📝 REVIEW_FEED.XLS</button>
-          <button class="win-btn" id="tabRateMusic" onclick="switchView('ratemusic')">🎛️ RATE_MY_MUSIC.EXE</button>
+          <button class="win-btn" id="tabReviews" onclick="switchView('reviews')">📝 REVIEWS.XLS</button>
+          <button class="win-btn" id="tabRateMusic" onclick="switchView('ratemusic')">🎛️ RATE_MY_MUSIC</button>
           <div class="toolbar-spacer" style="flex:1;"></div>
           <button class="win-btn green-cta" id="topAccountCtaBtn" onclick="openWelcomeGate(true)">👤 CLAIM HANDLE</button>
-          <button class="win-btn red" onclick="openNewThreadModal()">+ NEW FORUM</button>
           <button class="win-btn red" onclick="openPostReviewModal()">+ POST REVIEW</button>
         </div>
 
@@ -620,7 +686,7 @@
           <input
             type="text"
             id="globalSearchInput"
-            placeholder="Search artists, albums, #tags, producers, or forums..."
+            placeholder="Search artists, albums, #tags, producers, or curators..."
             oninput="renderCurrentView()"
             style="border:none; outline:none; flex:1; padding:6px; font-family:'Courier New', monospace; font-size:11px;"
           />
@@ -663,7 +729,7 @@
         <div class="win-inset" id="sysStatsBox" style="font-size:11px; line-height:1.6;"></div>
       </div>
 
-      <!-- ADMIN MODERATION & VERIFIED BADGE PANEL -->
+      <!-- ADMIN MODERATION, SPOTLIGHTS & VERSUS CURATOR PANEL -->
       <div class="win-box">
         <div class="win-titlebar" style="background:linear-gradient(90deg, #000000, #404040);">
           <span>🛡️ ADMIN_MOD.EXE</span>
@@ -675,9 +741,9 @@
 
   </div>
 
-  <!-- MODAL 0: WELCOME / CREATE ACCOUNT PROMPT (FIRST-VISIT ONBOARDING) -->
+  <!-- MODAL 0: WELCOME / CREATE ACCOUNT PROMPT -->
   <div class="modal-backdrop" id="welcomeGateModal">
-    <div class="win-box modal-window" style="max-width:460px;">
+    <div class="win-box modal-window" style="max-width:480px;">
       <div class="win-titlebar navy">
         <span>👤 WELCOME_TO_ARCHIVE.EXE — CLAIM YOUR HANDLE</span>
         <button class="win-btn" onclick="dismissWelcomeGate()">X</button>
@@ -687,14 +753,28 @@
           <div class="blink" style="color:#00FF00; font-weight:bold; font-size:12px;">★ NEW VISITOR DETECTED ★</div>
           <h3 class="comic-header" style="font-size:18px; color:#FFFFFF; margin:4px 0;">CREATE YOUR ARCHIVE PROFILE</h3>
           <div style="font-size:11px; color:#C0C0C0;">
-            Claim a unique handle to build your <strong style="color:#00FF00;">Top 3 Rankings Profile</strong>, post reviews, and export IG Story scorecards.
+            Claim a unique handle, link your <strong style="color:#00FF00;">Instagram &amp; SoundCloud</strong>, and build your Top 3 Rankings.
           </div>
         </div>
 
         <form onsubmit="submitWelcomeGateAccount(event)">
           <div class="form-row">
-            <label>CHOOSE YOUR UNIQUE HANDLE (NO ONE ELSE CAN TAKE IT):</label>
+            <label>UNIQUE HANDLE (NO ONE ELSE CAN TAKE IT):</label>
             <input type="text" id="gateHandleInput" placeholder="e.g. lil_pak" required />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label>INSTAGRAM @ (OPTIONAL):</label>
+              <input type="text" id="gateIgInput" placeholder="@lilpunkasskid" />
+            </div>
+            <div class="form-row">
+              <label>SOUNDCLOUD LINK (OPTIONAL):</label>
+              <input type="url" id="gateScInput" placeholder="https://soundcloud.com/..." />
+            </div>
+          </div>
+          <div class="form-row">
+            <label>BIO (OPTIONAL):</label>
+            <textarea id="gateBioInput" rows="2" placeholder="Tell the scene what you listen to or produce..."></textarea>
           </div>
           <div class="form-row">
             <label>PROFILE PICTURE (AUTO-CRUSHED TO 48×48 PIXEL ART):</label>
@@ -942,13 +1022,88 @@
     </div>
   </div>
 
+  <!-- MODAL 6: EDIT MY PROFILE BIO, IG & SOUNDCLOUD -->
+  <div class="modal-backdrop" id="editProfileModal">
+    <div class="win-box modal-window" style="max-width:460px;">
+      <div class="win-titlebar navy">
+        <span>✏️ EDIT_PROFILE.EXE — BIO, INSTAGRAM &amp; SOUNDCLOUD</span>
+        <button class="win-btn" onclick="closeModal('editProfileModal')">X</button>
+      </div>
+      <div class="win-inset">
+        <form onsubmit="saveUserProfileExtras(event)">
+          <div class="form-row">
+            <label>INSTAGRAM HANDLE (CLICKABLE ON YOUR PROFILE):</label>
+            <input type="text" id="profEditIgInput" placeholder="@lilpunkasskid" />
+          </div>
+          <div class="form-row">
+            <label>SOUNDCLOUD PROFILE URL:</label>
+            <input type="url" id="profEditScInput" placeholder="https://soundcloud.com/..." />
+          </div>
+          <div class="form-row">
+            <label>EXTENDED BIO / SCENE NOTES:</label>
+            <textarea id="profEditBioInput" rows="5" placeholder="Write your bio, favorite producers, SoundCloud drops, or aesthetic manifesto..."></textarea>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:6px;">
+            <button type="button" class="win-btn" onclick="closeModal('editProfileModal')">CANCEL</button>
+            <button type="submit" id="profEditSaveBtn" class="win-btn red">SAVE PROFILE</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: ADMIN CREATE VERSUS BATTLE & SPOTLIGHT PICKER -->
+  <div class="modal-backdrop" id="adminCuratorModal">
+    <div class="win-box modal-window" style="max-width:520px;">
+      <div class="win-titlebar">
+        <span>⚔️ ADMIN CURATOR_TOOLS.EXE — VERSUS &amp; SPOTLIGHTS</span>
+        <button class="win-btn" onclick="closeModal('adminCuratorModal')">X</button>
+      </div>
+      <div class="win-inset">
+        <h4 style="margin:0 0 6px 0; background:#C0C0C0; padding:4px; border:1px solid #808080;">1. CREATE NEW 1V1 VERSUS ALBUM BATTLE</h4>
+        <form onsubmit="submitAdminCreateVersus(event)" style="margin-bottom:12px;">
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label>ALBUM A (CONTENDER 1):</label>
+              <select id="versusSelectA" required></select>
+            </div>
+            <div class="form-row">
+              <label>ALBUM B (CONTENDER 2):</label>
+              <select id="versusSelectB" required></select>
+            </div>
+          </div>
+          <button type="submit" class="win-btn red" style="width:100%;">⚔️ LAUNCH 1V1 BATTLE</button>
+        </form>
+
+        <h4 style="margin:0 0 6px 0; background:#C0C0C0; padding:4px; border:1px solid #808080;">2. FEATURED SPOTLIGHTS (TOP BANNER)</h4>
+        <form onsubmit="submitAdminSpotlights(event)">
+          <div class="form-row">
+            <label>ALBUM OF THE WEEK (ADMIN PICK):</label>
+            <select id="spotlightReleaseSelect"></select>
+          </div>
+          <div class="form-row">
+            <label>RATE MY MUSIC TRACK OF THE WEEK:</label>
+            <select id="spotlightRmmSelect"></select>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:6px;">
+            <button type="button" class="win-btn" onclick="closeModal('adminCuratorModal')">CLOSE</button>
+            <button type="submit" class="win-btn red">SAVE SPOTLIGHTS</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* =========================================================================
-       0. SUPABASE SHARED COMMUNITY DATABASE CONFIG
+       0. SUPABASE SHARED COMMUNITY DATABASE CONFIG & PAK'S PIECES URL
        PASTE YOUR PROJECT URL & PUBLISHABLE KEY (STARTS WITH sb_publishable_)
        ========================================================================= */
     const SUPABASE_URL = "https://vurbkzxalcmxrsfdhtas.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_sEaWznx8_j-O0YaZ_hFjuA_o2O1-jqp";
+    const PAKS_PIECES_URL = "https://lilpunkasskid.github.io/paks-pieces-dot-com/index.html";
+
+    document.getElementById("paksPiecesSidebarLink").href = PAKS_PIECES_URL;
 
     window.sb = null;
     if (
@@ -1014,6 +1169,13 @@
         localStorage.setItem("pak_device_owner_secret_v1", s);
       }
       return s;
+    }
+
+    function formatInstagramUrl(rawIg) {
+      const clean = String(rawIg || "").trim().replace(/^@/, "");
+      if (!clean) return "";
+      if (clean.startsWith("http")) return clean;
+      return `https://instagram.com/${encodeURIComponent(clean)}`;
     }
 
     /* =========================================================================
@@ -1223,7 +1385,7 @@
     }
 
     /* =========================================================================
-       3. CLOUD SYNC ENGINE (SUPABASE) + REAL HIT COUNTER + VERIFIED PROFILES
+       3. CLOUD SYNC ENGINE (SUPABASE) + SPOTLIGHTS + VERSUS BATTLES
        ========================================================================= */
     const LOCAL_KEYS = {
       ARTISTS: "pak_cloud_cache_artists",
@@ -1232,6 +1394,7 @@
       FORUMS: "pak_cloud_cache_forums",
       RMM: "pak_cloud_cache_rmm",
       PROFILES: "pak_cloud_cache_profiles",
+      VERSUS: "pak_cloud_cache_versus",
       USER: "pak_local_session_user_v2",
       ADMIN_PIN: "pak_admin_session_pin_v1"
     };
@@ -1243,9 +1406,12 @@
       forums: JSON.parse(localStorage.getItem(LOCAL_KEYS.FORUMS)) || [],
       rmmTracks: JSON.parse(localStorage.getItem(LOCAL_KEYS.RMM)) || [],
       profiles: JSON.parse(localStorage.getItem(LOCAL_KEYS.PROFILES)) || [],
+      versusBattles: JSON.parse(localStorage.getItem(LOCAL_KEYS.VERSUS)) || [],
       currentUser: JSON.parse(localStorage.getItem(LOCAL_KEYS.USER)) || null,
       adminPin: sessionStorage.getItem(LOCAL_KEYS.ADMIN_PIN) || "",
       hits: 0,
+      featuredReleaseId: "",
+      featuredRmmId: "",
       currentView: "charts",
       selectedReleaseId: null,
       selectedArtistId: null,
@@ -1265,6 +1431,7 @@
         localStorage.setItem(LOCAL_KEYS.FORUMS, JSON.stringify(state.forums));
         localStorage.setItem(LOCAL_KEYS.RMM, JSON.stringify(state.rmmTracks));
         localStorage.setItem(LOCAL_KEYS.PROFILES, JSON.stringify(state.profiles));
+        localStorage.setItem(LOCAL_KEYS.VERSUS, JSON.stringify(state.versusBattles));
         localStorage.setItem(LOCAL_KEYS.USER, JSON.stringify(state.currentUser));
       } catch (e) {}
       updateStatsAndSidebars();
@@ -1275,7 +1442,7 @@
       document.getElementById("hitCounterDisplay").textContent = n.toLocaleString("en-US").padStart(9, "0");
     }
 
-    async function recordAndLoadHits() {
+    async function recordAndLoadHitsAndSpotlights() {
       if (!window.sb) return;
       try {
         const alreadyCounted = sessionStorage.getItem("pak_hit_counted_session");
@@ -1285,15 +1452,64 @@
             sessionStorage.setItem("pak_hit_counted_session", "1");
             state.hits = Number(data);
             renderHitCounter(state.hits);
-            return;
           }
         }
-        const { data: row } = await window.sb.from("site_stats").select("hits").eq("id", "main").single();
+        const { data: row } = await window.sb.from("site_stats").select("*").eq("id", "main").single();
         if (row) {
           state.hits = Number(row.hits);
+          state.featuredReleaseId = row.featured_release_id || "";
+          state.featuredRmmId = row.featured_rmm_id || "";
           renderHitCounter(state.hits);
+          renderSpotlightBanner();
         }
       } catch (e) {}
+    }
+
+    function renderSpotlightBanner() {
+      const banner = document.getElementById("spotlightBanner");
+      const rel = state.releases.find(r => r.id === state.featuredReleaseId);
+      const trk = state.rmmTracks.find(t => t.id === state.featuredRmmId);
+
+      if (!rel && !trk) {
+        banner.style.display = "none";
+        return;
+      }
+
+      banner.style.display = "grid";
+      let leftHtml = `<div class="spotlight-card" style="border-color:#404040; color:#808080;"><div>No Album of the Week pinned yet.</div></div>`;
+      if (rel) {
+        const art = getArtistById(rel.artist_id);
+        const stats = getReleaseStats(rel.id);
+        leftHtml = `
+          <div class="spotlight-card">
+            <img src="${rel.cover_64px || makePixelCover(rel.title)}" class="cover-64" style="cursor:pointer; flex-shrink:0;" onclick="switchView('release', '${rel.id}')" />
+            <div style="flex:1; min-width:0;">
+              <div class="blink" style="font-size:10px; color:#00FF00; font-weight:bold;">★ ADMIN ALBUM OF THE WEEK ★</div>
+              <button class="link-btn" style="color:#FFFFFF; font-size:14px;" onclick="switchView('release', '${rel.id}')">${escapeHtml(rel.title)}</button><br/>
+              <button class="link-btn" style="color:#FF4444; font-size:11px;" onclick="switchView('artist', '${art.id}')">${escapeHtml(art.name)}</button>
+            </div>
+            <div>${renderScoreBadge(stats.avg)}</div>
+          </div>
+        `;
+      }
+
+      let rightHtml = `<div class="spotlight-card" style="border-color:#404040; color:#808080;"><div>No Rate My Music Track of the Week pinned yet.</div></div>`;
+      if (trk) {
+        const avg = trk.ratings?.length ? Math.round(trk.ratings.reduce((a, b) => a + b, 0) / trk.ratings.length) : null;
+        rightHtml = `
+          <div class="spotlight-card">
+            <img src="${trk.cover || makePixelCover(trk.title)}" class="cover-64" style="flex-shrink:0;" />
+            <div style="flex:1; min-width:0;">
+              <div class="blink" style="font-size:10px; color:#FFFF00; font-weight:bold;">🔥 RMM TRACK OF THE WEEK 🔥</div>
+              <div style="font-weight:bold; color:#FFFFFF; font-size:13px;">${escapeHtml(trk.title)} — ${escapeHtml(trk.artist)}</div>
+              <div style="font-size:10px; color:#C0C0C0;">by @${escapeHtml(trk.uploader || "anon")} // <a href="${escapeHtml(trk.audio_src || "#")}" target="_blank" style="color:#00FF00;">LISTEN ↗</a></div>
+            </div>
+            <div>${renderScoreBadge(avg)}</div>
+          </div>
+        `;
+      }
+
+      banner.innerHTML = leftHtml + rightHtml;
     }
 
     async function syncFromCloud() {
@@ -1307,13 +1523,15 @@
       badge.style.color = "#FFFF00";
       badge.textContent = "SYNCING COMMUNITY DB...";
 
-      const [artRes, relRes, revRes, forRes, rmmRes, profRes] = await Promise.all([
+      const [artRes, relRes, revRes, forRes, rmmRes, profRes, vsRes, statRes] = await Promise.all([
         window.sb.from("artists").select("*"),
         window.sb.from("releases").select("*"),
         window.sb.from("reviews").select("*"),
         window.sb.from("forums").select("*"),
         window.sb.from("rmm_tracks").select("*"),
-        window.sb.from("profiles").select("handle_lower, handle_display, pfp, is_verified")
+        window.sb.from("profiles").select("handle_lower, handle_display, pfp, is_verified, bio, ig_handle, sc_url"),
+        window.sb.from("versus_battles").select("*"),
+        window.sb.from("site_stats").select("*").eq("id", "main").maybeSingle()
       ]);
 
       const firstErr = artRes.error || relRes.error || revRes.error || forRes.error || rmmRes.error;
@@ -1329,8 +1547,16 @@
       state.forums = forRes.data || [];
       state.rmmTracks = rmmRes.data || [];
       if (profRes.data) state.profiles = profRes.data;
+      if (vsRes.data) state.versusBattles = vsRes.data;
+      if (statRes.data) {
+        state.hits = Number(statRes.data.hits);
+        state.featuredReleaseId = statRes.data.featured_release_id || "";
+        state.featuredRmmId = statRes.data.featured_rmm_id || "";
+        renderHitCounter(state.hits);
+      }
 
       cacheLocal();
+      renderSpotlightBanner();
       renderAuthPanel();
       renderCurrentView();
       badge.style.color = "#00FF00";
@@ -1401,7 +1627,7 @@
     }
 
     /* =========================================================================
-       4. FIRST-VISIT ACCOUNT PROMPT (WELCOME GATE) & UNIQUE HANDLE AUTH
+       4. FIRST-VISIT ACCOUNT PROMPT, UNIQUE HANDLE AUTH & BIO/SOCIALS EDITOR
        ========================================================================= */
     function openWelcomeGate(force = false) {
       if (state.currentUser && !force) return;
@@ -1417,9 +1643,13 @@
     async function submitWelcomeGateAccount(e) {
       e.preventDefault();
       const rawHandle = document.getElementById("gateHandleInput").value.trim().replace(/^@/, "");
+      const igHandle = document.getElementById("gateIgInput").value.trim().replace(/^@/, "");
+      const scUrl = document.getElementById("gateScInput").value.trim();
+      const bio = document.getElementById("gateBioInput").value.trim();
       const fileInput = document.getElementById("gatePfpInput");
       const btn = document.getElementById("gateSubmitBtn");
-      await claimUniqueHandleFlow(rawHandle, fileInput, btn, () => {
+
+      await claimUniqueHandleFlow(rawHandle, fileInput, btn, { igHandle, scUrl, bio }, () => {
         sessionStorage.setItem("pak_welcome_gate_dismissed", "1");
         closeModal("welcomeGateModal");
       });
@@ -1429,13 +1659,13 @@
       const rawHandle = document.getElementById("authHandleInput").value.trim().replace(/^@/, "");
       const fileInput = document.getElementById("authPfpInput");
       const btn = document.getElementById("authSubmitBtn");
-      await claimUniqueHandleFlow(rawHandle, fileInput, btn, () => {
+      await claimUniqueHandleFlow(rawHandle, fileInput, btn, {}, () => {
         sessionStorage.setItem("pak_welcome_gate_dismissed", "1");
         closeModal("welcomeGateModal");
       });
     }
 
-    async function claimUniqueHandleFlow(rawHandle, fileInput, btn, onSuccess) {
+    async function claimUniqueHandleFlow(rawHandle, fileInput, btn, extras = {}, onSuccess) {
       if (!rawHandle) return alert("Enter a handle first.");
       if (!/^[a-zA-Z0-9_.-]{2,24}$/.test(rawHandle)) {
         return alert("Handle must be 2-24 characters (letters, numbers, _, ., -).");
@@ -1482,19 +1712,23 @@
             };
           } else {
             const finalPfp = pfpData || makePixelCover(rawHandle);
-            const { error: insErr } = await window.sb.from("profiles").insert({
+            const newProfileRow = {
               handle_lower: handleLower,
               handle_display: rawHandle,
               pfp: finalPfp,
-              owner_secret: mySecret
-            });
+              owner_secret: mySecret,
+              bio: extras.bio || "",
+              ig_handle: extras.igHandle || "",
+              sc_url: extras.scUrl || ""
+            };
+            const { error: insErr } = await window.sb.from("profiles").insert(newProfileRow);
             if (insErr) {
               alert(`Handle "@${rawHandle}" is already taken! Pick another handle.`);
               btn.disabled = false;
               btn.textContent = origText;
               return;
             }
-            state.profiles.push({ handle_lower: handleLower, handle_display: rawHandle, pfp: finalPfp, is_verified: false });
+            state.profiles.push({ ...newProfileRow, is_verified: false });
             state.currentUser = {
               handle: rawHandle,
               handleLower,
@@ -1526,6 +1760,56 @@
       }
     }
 
+    function openEditProfileModal() {
+      if (!state.currentUser) return;
+      const prof = state.profiles.find(p => p.handle_lower === state.currentUser.handleLower) || {};
+      document.getElementById("profEditIgInput").value = prof.ig_handle || "";
+      document.getElementById("profEditScInput").value = prof.sc_url || "";
+      document.getElementById("profEditBioInput").value = prof.bio || "";
+      openModal("editProfileModal");
+    }
+
+    async function saveUserProfileExtras(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+      const btn = document.getElementById("profEditSaveBtn");
+      btn.disabled = true;
+      btn.textContent = "SAVING...";
+
+      const ig = document.getElementById("profEditIgInput").value.trim().replace(/^@/, "");
+      const sc = document.getElementById("profEditScInput").value.trim();
+      const bio = document.getElementById("profEditBioInput").value.trim();
+
+      if (window.sb) {
+        const { error } = await window.sb.rpc("update_user_profile_extras", {
+          p_handle_lower: state.currentUser.handleLower,
+          p_owner_secret: state.currentUser.ownerSecret,
+          p_bio: bio,
+          p_ig_handle: ig,
+          p_sc_url: sc
+        });
+        if (error) {
+          alert("Profile Update Error: " + error.message);
+          btn.disabled = false;
+          btn.textContent = "SAVE PROFILE";
+          return;
+        }
+      }
+
+      const prof = state.profiles.find(p => p.handle_lower === state.currentUser.handleLower);
+      if (prof) {
+        prof.bio = bio;
+        prof.ig_handle = ig;
+        prof.sc_url = sc;
+      }
+
+      cacheLocal();
+      btn.disabled = false;
+      btn.textContent = "SAVE PROFILE";
+      closeModal("editProfileModal");
+      renderCurrentView();
+    }
+
     function getCurrentOwnerSecret() {
       return state.currentUser ? state.currentUser.ownerSecret : getDeviceSecret();
     }
@@ -1555,7 +1839,10 @@
               <div style="font-size:10px; color:#008000;">${verified ? "✔ VERIFIED ARTIST" : "VERIFIED UNIQUE HANDLE"}</div>
             </div>
           </div>
-          <button class="win-btn red" style="width:100%; margin-bottom:6px;" onclick="switchView('user', '${safeHandle}')">🏆 MY TOP 3 &amp; RANKINGS</button>
+          <div style="display:flex; gap:4px; margin-bottom:6px;">
+            <button class="win-btn red" style="flex:1;" onclick="switchView('user', '${safeHandle}')">🏆 MY PROFILE</button>
+            <button class="win-btn" style="flex:1;" onclick="openEditProfileModal()">✏️ BIO/LINKS</button>
+          </div>
           <label style="font-size:10px; font-weight:bold; display:block; margin-bottom:2px;">SWAP PFP (48×48 CRUSH):</label>
           <input type="file" accept="image/*" style="width:100%; font-size:11px; margin-bottom:6px;" onchange="updateUserPfp(this)" />
           <button class="win-btn" style="width:100%;" onclick="logoutUser()">LOGOUT.EXE</button>
@@ -1604,7 +1891,7 @@
     }
 
     /* =========================================================================
-       5. ADMIN MODERATION, VERIFIED ARTIST BADGE & SELF-DELETION
+       5. ADMIN MODERATION, VERSUS CURATOR, SPOTLIGHTS & VERIFIED BADGES
        ========================================================================= */
     function renderAdminPanel() {
       const el = document.getElementById("adminPanel");
@@ -1614,8 +1901,9 @@
         badge.style.color = "#00FF00";
         el.innerHTML = `
           <div style="font-size:11px; color:#006400; font-weight:bold; margin-bottom:6px;">
-            ● ADMIN MODE ACTIVE — Edit &amp; Delete unlocked.
+            ● ADMIN MODE ACTIVE
           </div>
+          <button class="win-btn red" style="width:100%; margin-bottom:6px;" onclick="openAdminCuratorModal()">⚔️ VERSUS &amp; SPOTLIGHTS</button>
           <div style="margin-bottom:6px;">
             <label style="font-size:10px; font-weight:bold; display:block; margin-bottom:2px;">VERIFY ARTIST/PRODUCER HANDLE:</label>
             <div style="display:flex; gap:4px;">
@@ -1653,6 +1941,134 @@
       state.adminPin = "";
       sessionStorage.removeItem(LOCAL_KEYS.ADMIN_PIN);
       renderAdminPanel();
+      renderCurrentView();
+    }
+
+    function openAdminCuratorModal() {
+      if (!state.adminPin) return;
+      const relOptions = state.releases
+        .slice()
+        .sort((a, b) => a.title.localeCompare(b.title))
+        .map(r => {
+          const art = getArtistById(r.artist_id);
+          return `<option value="${r.id}">${escapeHtml(art.name)} — ${escapeHtml(r.title)}</option>`;
+        })
+        .join("");
+
+      const rmmOptions = state.rmmTracks
+        .slice()
+        .map(t => `<option value="${t.id}">${escapeHtml(t.artist)} — ${escapeHtml(t.title)}</option>`)
+        .join("");
+
+      document.getElementById("versusSelectA").innerHTML = relOptions || `<option value="">No albums yet</option>`;
+      document.getElementById("versusSelectB").innerHTML = relOptions || `<option value="">No albums yet</option>`;
+      document.getElementById("spotlightReleaseSelect").innerHTML = `<option value="">-- NONE --</option>` + relOptions;
+      document.getElementById("spotlightRmmSelect").innerHTML = `<option value="">-- NONE --</option>` + rmmOptions;
+
+      document.getElementById("spotlightReleaseSelect").value = state.featuredReleaseId || "";
+      document.getElementById("spotlightRmmSelect").value = state.featuredRmmId || "";
+
+      openModal("adminCuratorModal");
+    }
+
+    async function submitAdminCreateVersus(e) {
+      e.preventDefault();
+      const relA = document.getElementById("versusSelectA").value;
+      const relB = document.getElementById("versusSelectB").value;
+      if (!relA || !relB || relA === relB) {
+        return alert("Pick two different albums for the 1v1 battle.");
+      }
+      const newId = "vs_" + Date.now();
+      if (window.sb) {
+        const { error } = await window.sb.rpc("admin_create_versus", {
+          p_id: newId,
+          p_release_a_id: relA,
+          p_release_b_id: relB,
+          admin_pin: state.adminPin
+        });
+        if (error) {
+          alert("Versus Create Failed: " + error.message);
+          return;
+        }
+      }
+      state.versusBattles.push({
+        id: newId,
+        release_a_id: relA,
+        release_b_id: relB,
+        votes_a: 0,
+        votes_b: 0,
+        voter_secrets: [],
+        active: true
+      });
+      cacheLocal();
+      closeModal("adminCuratorModal");
+      switchView("versus");
+    }
+
+    async function submitAdminSpotlights(e) {
+      e.preventDefault();
+      const relId = document.getElementById("spotlightReleaseSelect").value;
+      const rmmId = document.getElementById("spotlightRmmSelect").value;
+      if (window.sb) {
+        const { error } = await window.sb.rpc("admin_set_spotlights", {
+          p_release_id: relId,
+          p_rmm_id: rmmId,
+          admin_pin: state.adminPin
+        });
+        if (error) {
+          alert("Spotlight Save Failed: " + error.message);
+          return;
+        }
+      }
+      state.featuredReleaseId = relId;
+      state.featuredRmmId = rmmId;
+      renderSpotlightBanner();
+      closeModal("adminCuratorModal");
+    }
+
+    async function deleteVersusBattle(battleId) {
+      if (!confirm("Delete this 1v1 Versus matchup?")) return;
+      if (window.sb) {
+        const { error } = await window.sb.rpc("admin_delete_versus", {
+          p_id: battleId,
+          admin_pin: state.adminPin
+        });
+        if (error) return alert("Delete Failed: " + error.message);
+      }
+      state.versusBattles = state.versusBattles.filter(b => b.id !== battleId);
+      cacheLocal();
+      renderCurrentView();
+    }
+
+    async function voteInVersus(battleId, side) {
+      const battle = state.versusBattles.find(b => b.id === battleId);
+      if (!battle) return;
+      const mySecret = getCurrentOwnerSecret();
+      if ((battle.voter_secrets || []).includes(mySecret)) {
+        return alert("You already cast your vote in this 1v1 matchup!");
+      }
+
+      if (window.sb) {
+        const { data, error } = await window.sb.rpc("cast_versus_vote", {
+          p_battle_id: battleId,
+          p_side: side,
+          p_voter_secret: mySecret
+        });
+        if (error) {
+          return alert(error.message);
+        }
+        if (data) {
+          battle.votes_a = data.votes_a;
+          battle.votes_b = data.votes_b;
+          battle.voter_secrets = data.voter_secrets;
+        }
+      } else {
+        if (side === "A") battle.votes_a = (battle.votes_a || 0) + 1;
+        else battle.votes_b = (battle.votes_b || 0) + 1;
+        battle.voter_secrets = [...(battle.voter_secrets || []), mySecret];
+      }
+
+      cacheLocal();
       renderCurrentView();
     }
 
@@ -1750,7 +2166,7 @@
     }
 
     /* =========================================================================
-       6. IG STORY SCORECARD GENERATOR & NATIVE MOBILE SHARE SHEET (REEL-STYLE)
+       6. IG STORY SCORECARD GENERATOR & NATIVE MOBILE SHARE SHEET
        ========================================================================= */
     async function shareStoryCardNative() {
       const shareUrl = window.location.origin + window.location.pathname;
@@ -1786,7 +2202,6 @@
         }
       }
 
-      // Desktop fallback: trigger PNG download
       document.getElementById("storyCardDownloadBtn").click();
     }
 
@@ -1993,7 +2408,7 @@
     }
 
     /* =========================================================================
-       7. TRACK-BY-TRACK RATING MATRIX & TAG AGGREGATION HELPERS
+       7. TRACK-BY-TRACK RATING MATRIX, TAGS, SIMILAR SOUNDS & TASTE MATCH
        ========================================================================= */
     function addTrackRatingRow(title = "", score = "") {
       const container = document.getElementById("trackRatingInputsList");
@@ -2049,6 +2464,57 @@
       const set = new Set();
       relReviews.forEach(r => parseTagList(r.tags).forEach(t => set.add(t)));
       return Array.from(set);
+    }
+
+    function getSimilarReleases(releaseId) {
+      const baseRel = state.releases.find(r => r.id === releaseId);
+      if (!baseRel) return [];
+      const baseTags = new Set(getReleaseTags(releaseId));
+      return state.releases
+        .filter(r => r.id !== releaseId)
+        .map(r => {
+          const rTags = getReleaseTags(r.id);
+          let overlap = rTags.filter(t => baseTags.has(t)).length;
+          if (r.artist_id === baseRel.artist_id) overlap += 1;
+          return { rel: r, overlap, sharedTags: rTags.filter(t => baseTags.has(t)) };
+        })
+        .filter(x => x.overlap > 0)
+        .sort((a, b) => b.overlap - a.overlap)
+        .slice(0, 3);
+    }
+
+    function computeTasteCompatibility(myHandleLower, theirHandleLower) {
+      if (!myHandleLower || !theirHandleLower || myHandleLower === theirHandleLower) return null;
+      const myMap = {};
+      state.reviews
+        .filter(r => String(r.user_handle || "").trim().toLowerCase() === myHandleLower)
+        .forEach(r => { myMap[r.release_id] = Number(r.score); });
+
+      const theirRevs = state.reviews.filter(r => String(r.user_handle || "").trim().toLowerCase() === theirHandleLower);
+      const shared = [];
+      theirRevs.forEach(r => {
+        if (myMap[r.release_id] !== undefined) {
+          const rel = state.releases.find(x => x.id === r.release_id);
+          shared.push({
+            releaseId: r.release_id,
+            title: rel ? rel.title : r.release_id,
+            myScore: myMap[r.release_id],
+            theirScore: Number(r.score),
+            diff: Math.abs(myMap[r.release_id] - Number(r.score))
+          });
+        }
+      });
+
+      if (!shared.length) return { count: 0 };
+      const avgDiff = shared.reduce((s, x) => s + x.diff, 0) / shared.length;
+      const pct = Math.max(0, Math.round(100 - avgDiff));
+      shared.sort((a, b) => a.diff - b.diff);
+      return {
+        count: shared.length,
+        pct,
+        closest: shared[0],
+        biggestSplit: shared[shared.length - 1]
+      };
     }
 
     function getAllUniqueTags() {
@@ -2470,7 +2936,7 @@
     }
 
     /* =========================================================================
-       10. VIEWS: CHARTS, FORUMS, REVIEWS, RELEASE DOSSIER, ARTIST & USER PROFILE
+       10. VIEWS: CHARTS (+ POLARIZING), VERSUS, CURATORS, FORUMS, REVIEWS, PROFILES
        ========================================================================= */
     function getArtistById(id) {
       return state.artists.find(a => a.id === id) || { id, name: "UNKNOWN" };
@@ -2480,7 +2946,13 @@
       const relReviews = state.reviews.filter(r => r.release_id === releaseId);
       const count = relReviews.length;
       const avg = count ? Math.round(relReviews.reduce((acc, r) => acc + Number(r.score), 0) / count) : null;
-      return { count, avg, reviews: relReviews };
+      let isPolarizing = false;
+      if (count >= 2 && avg !== null) {
+        const variance = relReviews.reduce((acc, r) => acc + Math.pow(Number(r.score) - avg, 2), 0) / count;
+        const stdDev = Math.sqrt(variance);
+        if (stdDev >= 22) isPolarizing = true;
+      }
+      return { count, avg, isPolarizing, reviews: relReviews };
     }
 
     function getArtistStats(artistId) {
@@ -2508,11 +2980,21 @@
       if (view === "artist") state.selectedArtistId = id;
       if (view === "user") state.selectedUserHandle = id;
 
-      ["tabCharts", "tabForums", "tabReviews", "tabRateMusic"].forEach(tid => {
-        document.getElementById(tid).classList.remove("active-tab");
+      ["tabCharts", "tabVersus", "tabCritics", "tabForums", "tabReviews", "tabRateMusic"].forEach(tid => {
+        const el = document.getElementById(tid);
+        if (el) el.classList.remove("active-tab");
       });
-      const map = { charts: "tabCharts", forums: "tabForums", reviews: "tabReviews", ratemusic: "tabRateMusic" };
-      if (map[view]) document.getElementById(map[view]).classList.add("active-tab");
+      const map = {
+        charts: "tabCharts",
+        versus: "tabVersus",
+        critics: "tabCritics",
+        forums: "tabForums",
+        reviews: "tabReviews",
+        ratemusic: "tabRateMusic"
+      };
+      if (map[view] && document.getElementById(map[view])) {
+        document.getElementById(map[view]).classList.add("active-tab");
+      }
 
       renderCurrentView();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2534,6 +3016,12 @@
       if (state.currentView === "charts") {
         titleEl.textContent = "🏆 CHARTS_2026.XLS — COMMUNITY RELEASE LEADERBOARD";
         renderChartsView(container, q);
+      } else if (state.currentView === "versus") {
+        titleEl.textContent = "⚔️ VERSUS.EXE — ADMIN-CURATED 1V1 ALBUM BATTLES";
+        renderVersusView(container);
+      } else if (state.currentView === "critics") {
+        titleEl.textContent = "👑 CURATORS.XLS — TOP COMMUNITY CRITICS & TASTE";
+        renderCuratorsLeaderboardView(container, q);
       } else if (state.currentView === "forums") {
         titleEl.textContent = "💬 FORUMS.EXE — ARTIST & ALBUM DISCUSSION BOARDS";
         renderForumsView(container, q);
@@ -2544,7 +3032,7 @@
         titleEl.textContent = "🎛️ RATE_MY_MUSIC.EXE — COMMUNITY UPLOADS & FEEDBACK";
         renderRateMyMusicView(container, q);
       } else if (state.currentView === "release") {
-        titleEl.textContent = "📀 RELEASE_DOSSIER.EXE — ALBUM SCORES & TRACK MATRIX";
+        titleEl.textContent = "📀 RELEASE_DOSSIER.EXE — ALBUM SCORES & SIMILAR SOUNDS";
         renderReleaseDossier(container, state.selectedReleaseId);
       } else if (state.currentView === "artist") {
         titleEl.textContent = "🎤 ARTIST_PROFILE.EXE — NORMALIZED ARTIST ARCHIVE";
@@ -2555,11 +3043,164 @@
       }
     }
 
+    function renderVersusView(container) {
+      const mySecret = getCurrentOwnerSecret();
+      let html = `
+        <div style="padding:8px; background:#111111; color:#FFFFFF; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:2px solid #8B0000;">
+          <div><strong style="color:#00FF00;">VERSUS.EXE</strong> — Admin-curated 1v1 album matchups. Vote which project clears.</div>
+          ${state.adminPin ? `<button class="win-btn red" onclick="openAdminCuratorModal()">+ NEW 1V1 MATCHUP</button>` : ""}
+        </div>
+      `;
+
+      if (!state.versusBattles.length) {
+        html += `<div style="padding:36px 16px; text-align:center;"><strong>[NO 1V1 VERSUS BATTLES ACTIVE YET]</strong></div>`;
+        container.innerHTML = html;
+        return;
+      }
+
+      html += `<div style="padding:10px;">`;
+      state.versusBattles.slice().reverse().forEach(battle => {
+        const relA = state.releases.find(r => r.id === battle.release_a_id) || { id: "", title: "UNKNOWN A", cover_64px: "" };
+        const relB = state.releases.find(r => r.id === battle.release_b_id) || { id: "", title: "UNKNOWN B", cover_64px: "" };
+        const artA = getArtistById(relA.artist_id);
+        const artB = getArtistById(relB.artist_id);
+
+        const totalVotes = (battle.votes_a || 0) + (battle.votes_b || 0);
+        const pctA = totalVotes ? Math.round(((battle.votes_a || 0) / totalVotes) * 100) : 50;
+        const pctB = totalVotes ? 100 - pctA : 50;
+        const hasVoted = (battle.voter_secrets || []).includes(mySecret);
+
+        html += `
+          <div class="versus-arena">
+            <div class="versus-side">
+              <img src="${relA.cover_64px || makePixelCover(relA.title)}" class="cover-64" style="width:84px; height:84px; margin:0 auto 8px auto; cursor:pointer;" onclick="switchView('release', '${relA.id}')" />
+              <div><button class="link-btn" style="color:#FFFFFF; font-size:14px; text-align:center;" onclick="switchView('release', '${relA.id}')">${escapeHtml(relA.title)}</button></div>
+              <div style="color:#FF4444; font-size:11px; margin-bottom:8px;">${escapeHtml(artA.name)}</div>
+              <button class="win-btn ${hasVoted ? "" : "red"}" style="width:100%;" ${hasVoted ? "disabled" : ""} onclick="voteInVersus('${battle.id}', 'A')">
+                ${hasVoted ? `VOTED (${pctA}% // ${battle.votes_a || 0})` : `VOTE ${escapeHtml(relA.title)}`}
+              </button>
+            </div>
+
+            <div style="text-align:center;">
+              <div class="comic-header" style="font-size:24px; color:#FF0000;">VS</div>
+              <div style="font-size:10px; color:#00FF00; margin-top:4px;">${totalVotes} VOTES</div>
+              ${state.adminPin ? `<button class="win-btn del-btn" style="margin-top:8px;" onclick="deleteVersusBattle('${battle.id}')">[DEL]</button>` : ""}
+            </div>
+
+            <div class="versus-side">
+              <img src="${relB.cover_64px || makePixelCover(relB.title)}" class="cover-64" style="width:84px; height:84px; margin:0 auto 8px auto; cursor:pointer;" onclick="switchView('release', '${relB.id}')" />
+              <div><button class="link-btn" style="color:#FFFFFF; font-size:14px; text-align:center;" onclick="switchView('release', '${relB.id}')">${escapeHtml(relB.title)}</button></div>
+              <div style="color:#FF4444; font-size:11px; margin-bottom:8px;">${escapeHtml(artB.name)}</div>
+              <button class="win-btn ${hasVoted ? "" : "red"}" style="width:100%;" ${hasVoted ? "disabled" : ""} onclick="voteInVersus('${battle.id}', 'B')">
+                ${hasVoted ? `VOTED (${pctB}% // ${battle.votes_b || 0})` : `VOTE ${escapeHtml(relB.title)}`}
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function renderCuratorsLeaderboardView(container, q) {
+      const curatorMap = {};
+      state.profiles.forEach(p => {
+        curatorMap[p.handle_lower] = {
+          handle: p.handle_display,
+          handleLower: p.handle_lower,
+          pfp: p.pfp,
+          is_verified: p.is_verified,
+          reviews: [],
+          threads: 0
+        };
+      });
+
+      state.reviews.forEach(rev => {
+        const key = String(rev.user_handle || "anon").trim().toLowerCase();
+        if (!curatorMap[key]) {
+          curatorMap[key] = {
+            handle: rev.user_handle,
+            handleLower: key,
+            pfp: rev.user_pfp,
+            is_verified: false,
+            reviews: [],
+            threads: 0
+          };
+        }
+        curatorMap[key].reviews.push(rev);
+      });
+
+      state.forums.forEach(f => {
+        const key = String(f.author || "anon").trim().toLowerCase();
+        if (curatorMap[key]) curatorMap[key].threads += 1;
+      });
+
+      const list = Object.values(curatorMap)
+        .filter(c => !q || c.handle.toUpperCase().includes(q))
+        .map(c => {
+          const count = c.reviews.length;
+          const avgGiven = count ? Math.round(c.reviews.reduce((s, r) => s + Number(r.score), 0) / count) : null;
+          const myLower = state.currentUser ? state.currentUser.handleLower : "";
+          const taste = myLower ? computeTasteCompatibility(myLower, c.handleLower) : null;
+          return { ...c, count, avgGiven, taste };
+        })
+        .sort((a, b) => b.count - a.count || b.threads - a.threads);
+
+      if (!list.length) {
+        container.innerHTML = `<div style="padding:32px 16px; text-align:center;"><strong>[NO CURATORS FOUND YET]</strong></div>`;
+        return;
+      }
+
+      let html = `
+        <div class="table-scroll">
+        <table class="excel-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>CURATOR</th>
+              <th>REVIEWS LOGGED</th>
+              <th>FORUMS</th>
+              <th>AVG SCORE GIVEN</th>
+              <th>TASTE MATCH</th>
+              <th>PROFILE</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      list.forEach((c, idx) => {
+        const tasteBadge = c.taste && c.taste.count > 0
+          ? `<span class="tag-pill">${c.taste.pct}% MATCH (${c.taste.count})</span>`
+          : state.currentUser && c.handleLower === state.currentUser.handleLower
+            ? `<span style="font-size:10px; color:#006400; font-weight:bold;">(YOU)</span>`
+            : `<span style="font-size:10px; color:#808080;">—</span>`;
+
+        html += `
+          <tr>
+            <td class="row-num">${idx + 1}</td>
+            <td style="white-space:nowrap;">
+              <img src="${c.pfp || makePixelCover(c.handle)}" style="width:24px; height:24px; vertical-align:middle; border:1px solid #000; cursor:pointer;" onclick="switchView('user', '${escapeHtml(c.handle).replace(/'/g, "\\'")}')" />
+              ${renderHandleBadge(c.handle)}
+            </td>
+            <td><strong>${c.count}</strong></td>
+            <td>${c.threads}</td>
+            <td>${renderScoreBadge(c.avgGiven)}</td>
+            <td>${tasteBadge}</td>
+            <td><button class="win-btn" onclick="switchView('user', '${escapeHtml(c.handle).replace(/'/g, "\\'")}')">VIEW TOP 3</button></td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody></table></div>`;
+      container.innerHTML = html;
+    }
+
     function renderUserProfile(container, rawHandle) {
       const targetLower = String(rawHandle || "").trim().toLowerCase();
       const prof = state.profiles.find(p => p.handle_lower === targetLower);
       const displayHandle = (prof && prof.handle_display) || rawHandle || "anon";
       const verified = Boolean(prof && prof.is_verified);
+      const isMe = Boolean(state.currentUser && state.currentUser.handleLower === targetLower);
 
       const userReviews = state.reviews
         .filter(r => String(r.user_handle || "").trim().toLowerCase() === targetLower)
@@ -2580,6 +3221,56 @@
         : null;
 
       const userThreadsCount = state.forums.filter(f => String(f.author || "").trim().toLowerCase() === targetLower).length;
+
+      // Social Links (IG & SoundCloud)
+      const igUrl = prof && prof.ig_handle ? formatInstagramUrl(prof.ig_handle) : "";
+      const scUrl = prof && prof.sc_url ? prof.sc_url : "";
+      const socialsHtml = (igUrl || scUrl || isMe) ? `
+        <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          ${igUrl ? `<a href="${escapeHtml(igUrl)}" target="_blank" class="win-btn red" style="text-decoration:none; padding:2px 6px; font-size:10px;">📸 IG: @${escapeHtml(prof.ig_handle.replace(/^@/, ""))} ↗</a>` : ""}
+          ${scUrl ? `<a href="${escapeHtml(scUrl)}" target="_blank" class="win-btn green-cta" style="text-decoration:none; padding:2px 6px; font-size:10px;">☁️ SOUNDCLOUD ↗</a>` : ""}
+          ${isMe ? `<button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openEditProfileModal()">✏️ EDIT BIO &amp; SOCIALS</button>` : ""}
+        </div>
+      ` : "";
+
+      const bioHtml = (prof && prof.bio) ? `
+        <div class="win-inset" style="margin-bottom:12px; background:#F9F9F9; white-space:pre-wrap; line-height:1.45;">
+          <strong style="color:#8B0000; font-size:10px; display:block; margin-bottom:2px;">CURATOR BIO // MANIFESTO:</strong>
+          ${escapeHtml(prof.bio)}
+        </div>
+      ` : "";
+
+      // Taste Compatibility Box (when logged in and viewing someone else's profile)
+      let tasteHtml = "";
+      if (state.currentUser && !isMe) {
+        const taste = computeTasteCompatibility(state.currentUser.handleLower, targetLower);
+        if (taste && taste.count > 0) {
+          tasteHtml = `
+            <div class="win-box" style="margin-bottom:12px;">
+              <div class="win-titlebar navy">
+                <span>🧬 TASTE_MATCH.DLL — COMPATIBILITY WITH @${escapeHtml(state.currentUser.handle).toUpperCase()}</span>
+                <span>${taste.pct}% MATCH</span>
+              </div>
+              <div class="win-inset" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                <div>
+                  <span class="score-box" style="font-size:16px;">${taste.pct}%</span>
+                  <strong style="margin-left:8px;">TASTE COMPATIBILITY</strong> across <strong>${taste.count}</strong> shared release${taste.count === 1 ? "" : "s"}
+                </div>
+                <div style="font-size:11px;">
+                  <div><strong>CLOSEST AGREE:</strong> ${escapeHtml(taste.closest.title)} (You: ${taste.closest.myScore} / Them: ${taste.closest.theirScore})</div>
+                  <div><strong>BIGGEST SPLIT:</strong> ${escapeHtml(taste.biggestSplit.title)} (You: ${taste.biggestSplit.myScore} / Them: ${taste.biggestSplit.theirScore})</div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          tasteHtml = `
+            <div class="win-inset" style="margin-bottom:12px; font-size:11px; color:#505050;">
+              <strong>🧬 TASTE_MATCH.DLL:</strong> Rate at least one album that @${escapeHtml(displayHandle)} has reviewed to unlock your Taste Compatibility %!
+            </div>
+          `;
+        }
+      }
 
       const top3 = userReviews.slice(0, 3);
       const top3Html = top3.length ? `
@@ -2662,7 +3353,7 @@
 
           <div class="dossier-hero" style="justify-content:space-between;">
             <div style="display:flex; align-items:center; gap:12px;">
-              <img src="${pfp}" style="width:72px; height:72px; border:2px solid #FFFFFF; object-fit:cover; background:#000000;" />
+              <img src="${pfp}" style="width:72px; height:72px; border:2px solid #FFFFFF; object-fit:cover; background:#000000; flex-shrink:0;" />
               <div>
                 <div style="font-size:10px; color:#00FF00;">COMMUNITY CURATOR DOSSIER</div>
                 <h2 class="comic-header" style="font-size:22px; color:#FFFFFF;">
@@ -2671,6 +3362,7 @@
                 <div style="font-size:11px; color:#C0C0C0; margin-top:4px;">
                   <strong>${userReviews.length}</strong> RELEASES RANKED // <strong>${userThreadsCount}</strong> FORUMS STARTED
                 </div>
+                ${socialsHtml}
               </div>
             </div>
             <div style="text-align:center;">
@@ -2679,6 +3371,8 @@
             </div>
           </div>
 
+          ${bioHtml}
+          ${tasteHtml}
           ${top3Html}
 
           <h3 style="margin:0 0 6px 0; font-size:12px; background:#C0C0C0; padding:5px; border:1px solid #808080;">
@@ -2750,6 +3444,7 @@
       rows.forEach((item, idx) => {
         const forumCount = state.forums.filter(f => (f.target_type || f.targetType) === "RELEASE" && (f.target_id || f.targetId) === item.rel.id).length;
         const tagsHtml = item.tags.slice(0, 4).map(t => `<span class="genre-pill" onclick="setTagFilter('${escapeHtml(t).replace(/'/g, "\\'")}')">${escapeHtml(t)}</span>`).join("");
+        const polarBadge = item.stats.isPolarizing ? ` <span class="polarizing-pill" title="High score variance across reviews">⚡ POLARIZING</span>` : "";
 
         html += `
           <tr>
@@ -2757,8 +3452,8 @@
             <td style="width:72px;">
               <img src="${item.rel.cover_64px || makePixelCover(item.rel.title)}" onerror="this.src=makePixelCover('${escapeHtml(item.rel.title).replace(/'/g, "")}')" class="cover-64" style="cursor:pointer;" onclick="switchView('release', '${item.rel.id}')" />
             </td>
-            <td style="min-width:150px;">
-              <button class="link-btn" style="font-size:13px;" onclick="switchView('release', '${item.rel.id}')">${escapeHtml(item.rel.title)}</button><br/>
+            <td style="min-width:155px;">
+              <button class="link-btn" style="font-size:13px;" onclick="switchView('release', '${item.rel.id}')">${escapeHtml(item.rel.title)}</button>${polarBadge}<br/>
               <button class="link-btn" style="color:#8B0000; font-size:11px;" onclick="switchView('artist', '${item.artist.id}')">${escapeHtml(item.artist.name)}</button>
               ${tagsHtml ? `<div style="margin-top:3px;">${tagsHtml}</div>` : ""}
             </td>
@@ -2788,8 +3483,35 @@
       const relForums = state.forums.filter(f => (f.target_type || f.targetType) === "RELEASE" && (f.target_id || f.targetId) === rel.id);
       const trackConsensus = getReleaseTrackConsensus(rel.id);
       const relTags = getReleaseTags(rel.id);
+      const similar = getSimilarReleases(rel.id);
 
       const tagsHtml = relTags.map(t => `<span class="genre-pill" onclick="switchView('charts'); setTagFilter('${escapeHtml(t).replace(/'/g, "\\'")}')">${escapeHtml(t)}</span>`).join("");
+      const polarBadge = stats.isPolarizing ? `<span class="polarizing-pill" style="margin-left:6px;">⚡ POLARIZING SPLIT</span>` : "";
+
+      const similarHtml = similar.length ? `
+        <h3 style="margin:0 0 6px 0; font-size:12px; background:#C0C0C0; padding:5px; border:1px solid #808080;">
+          🔊 SIMILAR SOUNDS / IF YOU LIKE THIS
+        </h3>
+        <div class="similar-grid">
+          ${similar.map(s => {
+            const sArt = getArtistById(s.rel.artist_id);
+            const sStats = getReleaseStats(s.rel.id);
+            return `
+              <div class="top3-card">
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <img src="${s.rel.cover_64px || makePixelCover(s.rel.title)}" class="cover-64" style="width:48px; height:48px; cursor:pointer;" onclick="switchView('release', '${s.rel.id}')" />
+                  <div style="min-width:0; flex:1;">
+                    <button class="link-btn" style="color:#FFFFFF; font-size:11px;" onclick="switchView('release', '${s.rel.id}')">${escapeHtml(s.rel.title)}</button><br/>
+                    <span style="color:#FF4444; font-size:10px;">${escapeHtml(sArt.name)}</span>
+                    <div style="font-size:9px; color:#00FF00;">${s.sharedTags.join(", ") || "SAME ARTIST"}</div>
+                  </div>
+                  ${renderScoreBadge(sStats.avg)}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : "";
 
       const trackMatrixHtml = trackConsensus.length ? `
         <h3 style="margin:0 0 6px 0; font-size:12px; background:#C0C0C0; padding:5px; border:1px solid #808080;">
@@ -2881,7 +3603,7 @@
           <div class="dossier-hero">
             <img src="${rel.cover_64px || makePixelCover(rel.title)}" onerror="this.src=makePixelCover('${escapeHtml(rel.title).replace(/'/g, "")}')" style="width:96px; height:96px; border:2px solid #FFFFFF; object-fit:cover; image-rendering:pixelated; filter:contrast(1.2);" />
             <div style="flex:1;">
-              <div style="font-size:10px; color:#00FF00;">${rel.type} // ${rel.year}</div>
+              <div style="font-size:10px; color:#00FF00;">${rel.type} // ${rel.year}${polarBadge}</div>
               <h2 class="comic-header" style="font-size:20px; color:#FFFFFF;">${escapeHtml(rel.title)}</h2>
               <button class="link-btn" style="color:#FF4444; font-size:13px;" onclick="switchView('artist', '${artist.id}')">BY ${escapeHtml(artist.name)}</button>
               ${tagsHtml ? `<div style="margin-top:4px;">${tagsHtml}</div>` : ""}
@@ -2896,6 +3618,7 @@
             </div>
           </div>
 
+          ${similarHtml}
           ${trackMatrixHtml}
 
           <h3 style="margin:0 0 6px 0; font-size:12px; background:#C0C0C0; padding:5px; border:1px solid #808080;">
@@ -3129,6 +3852,7 @@
         const audio = trk.audio_src || trk.audioSrc || "";
         const isDirectAudio = /\.(mp3|wav|ogg|m4a)(\?.*)?$/i.test(audio);
         const avg = trk.ratings?.length ? Math.round(trk.ratings.reduce((a, b) => a + b, 0) / trk.ratings.length) : null;
+        const isFeatured = trk.id === state.featuredRmmId;
         html += `
           <div class="win-box" style="margin-bottom:10px; padding:8px; background:#FFFFFF;">
             <div style="display:flex; gap:10px; align-items:flex-start;">
@@ -3136,6 +3860,7 @@
               <div style="flex:1; min-width:0;">
                 <div style="display:flex; justify-content:space-between; gap:6px;">
                   <div>
+                    ${isFeatured ? `<span class="tag-pill" style="margin-right:4px;">🔥 TRACK OF THE WEEK</span>` : ""}
                     <strong style="color:#8B0000;">${escapeHtml(trk.title)}</strong> — ${escapeHtml(trk.artist)}
                     <div style="font-size:10px; color:#404040;">submitted by ${renderHandleBadge(trk.uploader || "anon")}</div>
                   </div>
@@ -3287,8 +4012,9 @@
     renderAuthPanel();
     renderAdminPanel();
     updateStatsAndSidebars();
+    renderSpotlightBanner();
     renderCurrentView();
-    recordAndLoadHits();
+    recordAndLoadHitsAndSpotlights();
     syncFromCloud();
     openWelcomeGate(false);
   </script>
