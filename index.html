@@ -103,6 +103,12 @@
       color: #FFFFFF;
     }
 
+    .win-btn.green-cta {
+      background: #000000;
+      color: var(--term-green);
+      border-color: var(--term-green);
+    }
+
     .win-btn.del-btn {
       background: #000000;
       color: #FF4444;
@@ -516,7 +522,7 @@
   <!-- TOP MARQUEE -->
   <div class="top-marquee">
     <marquee scrollamount="5">
-      *** PAK'S UNDERGROUND ARCHIVE *** LIVE COMMUNITY DATABASE // USER TOP 3 PROFILES // IG STORY SCORECARDS // SUBGENRE &amp; PRODUCER TAGS // VERIFIED ARTISTS ***
+      *** PAK'S UNDERGROUND ARCHIVE *** LIVE COMMUNITY DATABASE // DIRECT IG &amp; SOCIAL STORY SHARE // USER TOP 3 PROFILES // SUBGENRE TAGS // VERIFIED ARTISTS ***
     </marquee>
   </div>
 
@@ -603,6 +609,7 @@
           <button class="win-btn" id="tabReviews" onclick="switchView('reviews')">📝 REVIEW_FEED.XLS</button>
           <button class="win-btn" id="tabRateMusic" onclick="switchView('ratemusic')">🎛️ RATE_MY_MUSIC.EXE</button>
           <div class="toolbar-spacer" style="flex:1;"></div>
+          <button class="win-btn green-cta" id="topAccountCtaBtn" onclick="openWelcomeGate(true)">👤 CLAIM HANDLE</button>
           <button class="win-btn red" onclick="openNewThreadModal()">+ NEW FORUM</button>
           <button class="win-btn red" onclick="openPostReviewModal()">+ POST REVIEW</button>
         </div>
@@ -666,6 +673,40 @@
       </div>
     </div>
 
+  </div>
+
+  <!-- MODAL 0: WELCOME / CREATE ACCOUNT PROMPT (FIRST-VISIT ONBOARDING) -->
+  <div class="modal-backdrop" id="welcomeGateModal">
+    <div class="win-box modal-window" style="max-width:460px;">
+      <div class="win-titlebar navy">
+        <span>👤 WELCOME_TO_ARCHIVE.EXE — CLAIM YOUR HANDLE</span>
+        <button class="win-btn" onclick="dismissWelcomeGate()">X</button>
+      </div>
+      <div class="win-inset">
+        <div style="background:#111111; color:#FFFFFF; padding:10px; border:2px solid #8B0000; margin-bottom:10px; text-align:center;">
+          <div class="blink" style="color:#00FF00; font-weight:bold; font-size:12px;">★ NEW VISITOR DETECTED ★</div>
+          <h3 class="comic-header" style="font-size:18px; color:#FFFFFF; margin:4px 0;">CREATE YOUR ARCHIVE PROFILE</h3>
+          <div style="font-size:11px; color:#C0C0C0;">
+            Claim a unique handle to build your <strong style="color:#00FF00;">Top 3 Rankings Profile</strong>, post reviews, and export IG Story scorecards.
+          </div>
+        </div>
+
+        <form onsubmit="submitWelcomeGateAccount(event)">
+          <div class="form-row">
+            <label>CHOOSE YOUR UNIQUE HANDLE (NO ONE ELSE CAN TAKE IT):</label>
+            <input type="text" id="gateHandleInput" placeholder="e.g. lil_pak" required />
+          </div>
+          <div class="form-row">
+            <label>PROFILE PICTURE (AUTO-CRUSHED TO 48×48 PIXEL ART):</label>
+            <input type="file" id="gatePfpInput" accept="image/*" style="width:100%;" />
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px; margin-top:10px;">
+            <button type="submit" id="gateSubmitBtn" class="win-btn red" style="padding:8px; font-size:12px;">✔ CLAIM HANDLE &amp; ENTER ARCHIVE</button>
+            <button type="button" class="win-btn" onclick="dismissWelcomeGate()">BROWSE AS GUEST FIRST →</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL 1: POST_REVIEW.EXE -->
@@ -878,21 +919,24 @@
     </div>
   </div>
 
-  <!-- MODAL 5: IG STORY SCORECARD PREVIEW -->
+  <!-- MODAL 5: IG STORY SCORECARD & NATIVE SOCIAL SHARE -->
   <div class="modal-backdrop" id="storyCardModal">
     <div class="win-box modal-window" style="max-width:440px;">
       <div class="win-titlebar">
-        <span>📱 EXPORT_STORY.PNG — 1080×1920 IG STORY CARD</span>
+        <span>📱 EXPORT_STORY.PNG — SHARE TO IG / REELS / APPS</span>
         <button class="win-btn" onclick="closeModal('storyCardModal')">X</button>
       </div>
       <div class="win-inset" style="text-align:center;">
         <div style="font-size:11px; margin-bottom:8px; color:#404040;">
-          Download this 1080×1920 receipt card &amp; share it to your IG Story (tag <strong>@lilpunkasskid</strong>).
+          Tap <strong>SHARE TO SOCIALS</strong> on mobile to send straight to your IG Story, Messages, or Snapchat (tag <strong>@lilpunkasskid</strong>).
         </div>
         <img id="storyCardPreviewImg" style="width:240px; height:426px; border:2px solid #000000; background:#000000; display:block; margin:0 auto 10px auto;" alt="IG Story Card" />
-        <div style="display:flex; justify-content:center; gap:8px;">
-          <button type="button" class="win-btn" onclick="closeModal('storyCardModal')">CLOSE</button>
-          <a id="storyCardDownloadBtn" download="paks_archive_story.png" class="win-btn red" style="text-decoration:none; display:inline-block;">⬇ DOWNLOAD PNG</a>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <button type="button" id="storyNativeShareBtn" class="win-btn red" style="padding:8px; font-size:12px;" onclick="shareStoryCardNative()">📤 SHARE TO IG STORY / SOCIALS</button>
+          <div style="display:flex; justify-content:center; gap:8px;">
+            <a id="storyCardDownloadBtn" download="paks_archive_story.png" class="win-btn" style="text-decoration:none; flex:1;">⬇ SAVE PNG</a>
+            <button type="button" class="win-btn" style="flex:1;" onclick="closeModal('storyCardModal')">CLOSE</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1207,7 +1251,10 @@
       selectedArtistId: null,
       selectedUserHandle: null,
       typeFilter: "ALL",
-      activeTagFilter: ""
+      activeTagFilter: "",
+      latestStoryBlob: null,
+      latestStoryFilename: "paks_archive_story.png",
+      latestStoryTitle: "Pak's Underground Archive Scorecard"
     };
 
     function cacheLocal() {
@@ -1354,59 +1401,48 @@
     }
 
     /* =========================================================================
-       4. GLOBALLY UNIQUE HANDLES & AUTH
+       4. FIRST-VISIT ACCOUNT PROMPT (WELCOME GATE) & UNIQUE HANDLE AUTH
        ========================================================================= */
-    function getCurrentOwnerSecret() {
-      return state.currentUser ? state.currentUser.ownerSecret : getDeviceSecret();
+    function openWelcomeGate(force = false) {
+      if (state.currentUser && !force) return;
+      if (!force && sessionStorage.getItem("pak_welcome_gate_dismissed")) return;
+      openModal("welcomeGateModal");
     }
 
-    function canUserDelete(itemOwnerSecret) {
-      if (state.adminPin) return true;
-      if (!itemOwnerSecret) return false;
-      return itemOwnerSecret === getCurrentOwnerSecret();
+    function dismissWelcomeGate() {
+      sessionStorage.setItem("pak_welcome_gate_dismissed", "1");
+      closeModal("welcomeGateModal");
     }
 
-    function renderAuthPanel() {
-      const el = document.getElementById("authPanel");
-      if (state.currentUser) {
-        const verified = isHandleVerified(state.currentUser.handle);
-        const safeHandle = escapeHtml(state.currentUser.handle).replace(/'/g, "\\'");
-        el.innerHTML = `
-          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
-            <img src="${state.currentUser.pfp}" class="pfp-48" alt="PFP" style="cursor:pointer;" onclick="switchView('user', '${safeHandle}')" />
-            <div>
-              <div style="font-weight:bold; color:#8B0000; cursor:pointer; text-decoration:underline;" onclick="switchView('user', '${safeHandle}')">@${escapeHtml(state.currentUser.handle)}</div>
-              <div style="font-size:10px; color:#008000;">${verified ? "✔ VERIFIED ARTIST" : "VERIFIED UNIQUE HANDLE"}</div>
-            </div>
-          </div>
-          <button class="win-btn red" style="width:100%; margin-bottom:6px;" onclick="switchView('user', '${safeHandle}')">🏆 MY TOP 3 &amp; RANKINGS</button>
-          <label style="font-size:10px; font-weight:bold; display:block; margin-bottom:2px;">SWAP PFP (48×48 CRUSH):</label>
-          <input type="file" accept="image/*" style="width:100%; font-size:11px; margin-bottom:6px;" onchange="updateUserPfp(this)" />
-          <button class="win-btn" style="width:100%;" onclick="logoutUser()">LOGOUT.EXE</button>
-        `;
-      } else {
-        el.innerHTML = `
-          <div style="font-size:10px; margin-bottom:6px; color:#404040;">
-            Claim a unique handle. Once taken, no one else can use your name.
-          </div>
-          <input type="text" id="authHandleInput" placeholder="Unique handle (e.g. lil_pak)" style="width:100%; margin-bottom:6px; padding:5px; font-family:inherit; font-size:12px;" />
-          <label style="font-size:10px; font-weight:bold; display:block;">PFP (AUTO-CRUSHED 48×48):</label>
-          <input type="file" id="authPfpInput" accept="image/*" style="width:100%; font-size:11px; margin-bottom:6px;" />
-          <button class="win-btn red" id="authSubmitBtn" style="width:100%;" onclick="loginOrRegister()">CLAIM HANDLE / LOGIN</button>
-        `;
-      }
+    async function submitWelcomeGateAccount(e) {
+      e.preventDefault();
+      const rawHandle = document.getElementById("gateHandleInput").value.trim().replace(/^@/, "");
+      const fileInput = document.getElementById("gatePfpInput");
+      const btn = document.getElementById("gateSubmitBtn");
+      await claimUniqueHandleFlow(rawHandle, fileInput, btn, () => {
+        sessionStorage.setItem("pak_welcome_gate_dismissed", "1");
+        closeModal("welcomeGateModal");
+      });
     }
 
     async function loginOrRegister() {
       const rawHandle = document.getElementById("authHandleInput").value.trim().replace(/^@/, "");
+      const fileInput = document.getElementById("authPfpInput");
+      const btn = document.getElementById("authSubmitBtn");
+      await claimUniqueHandleFlow(rawHandle, fileInput, btn, () => {
+        sessionStorage.setItem("pak_welcome_gate_dismissed", "1");
+        closeModal("welcomeGateModal");
+      });
+    }
+
+    async function claimUniqueHandleFlow(rawHandle, fileInput, btn, onSuccess) {
       if (!rawHandle) return alert("Enter a handle first.");
       if (!/^[a-zA-Z0-9_.-]{2,24}$/.test(rawHandle)) {
         return alert("Handle must be 2-24 characters (letters, numbers, _, ., -).");
       }
 
       const handleLower = rawHandle.toLowerCase();
-      const fileInput = document.getElementById("authPfpInput");
-      const btn = document.getElementById("authSubmitBtn");
+      const origText = btn.textContent;
       btn.disabled = true;
       btn.textContent = "CHECKING HANDLE...";
 
@@ -1423,7 +1459,7 @@
           if (fetchErr) {
             alert("Handle check failed: " + fetchErr.message);
             btn.disabled = false;
-            btn.textContent = "CLAIM HANDLE / LOGIN";
+            btn.textContent = origText;
             return;
           }
 
@@ -1431,7 +1467,7 @@
             if (existingProfile.owner_secret !== mySecret) {
               alert(`Handle "@${existingProfile.handle_display}" is already claimed by another user! Pick a unique handle to preserve individualism.`);
               btn.disabled = false;
-              btn.textContent = "CLAIM HANDLE / LOGIN";
+              btn.textContent = origText;
               return;
             }
             const updatedPfp = pfpData || existingProfile.pfp || makePixelCover(rawHandle);
@@ -1455,7 +1491,7 @@
             if (insErr) {
               alert(`Handle "@${rawHandle}" is already taken! Pick another handle.`);
               btn.disabled = false;
-              btn.textContent = "CLAIM HANDLE / LOGIN";
+              btn.textContent = origText;
               return;
             }
             state.profiles.push({ handle_lower: handleLower, handle_display: rawHandle, pfp: finalPfp, is_verified: false });
@@ -1475,15 +1511,69 @@
           };
         }
 
+        btn.disabled = false;
+        btn.textContent = origText;
         cacheLocal();
         renderAuthPanel();
         renderCurrentView();
+        if (onSuccess) onSuccess();
       };
 
-      if (fileInput.files && fileInput.files[0]) {
+      if (fileInput && fileInput.files && fileInput.files[0]) {
         crushImageFile(fileInput.files[0], 48, 0.25, finishClaim);
       } else {
         await finishClaim(null);
+      }
+    }
+
+    function getCurrentOwnerSecret() {
+      return state.currentUser ? state.currentUser.ownerSecret : getDeviceSecret();
+    }
+
+    function canUserDelete(itemOwnerSecret) {
+      if (state.adminPin) return true;
+      if (!itemOwnerSecret) return false;
+      return itemOwnerSecret === getCurrentOwnerSecret();
+    }
+
+    function renderAuthPanel() {
+      const el = document.getElementById("authPanel");
+      const topBtn = document.getElementById("topAccountCtaBtn");
+
+      if (state.currentUser) {
+        const verified = isHandleVerified(state.currentUser.handle);
+        const safeHandle = escapeHtml(state.currentUser.handle).replace(/'/g, "\\'");
+        if (topBtn) {
+          topBtn.textContent = `👤 @${state.currentUser.handle.toUpperCase()}`;
+          topBtn.onclick = () => switchView("user", state.currentUser.handle);
+        }
+        el.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <img src="${state.currentUser.pfp}" class="pfp-48" alt="PFP" style="cursor:pointer;" onclick="switchView('user', '${safeHandle}')" />
+            <div>
+              <div style="font-weight:bold; color:#8B0000; cursor:pointer; text-decoration:underline;" onclick="switchView('user', '${safeHandle}')">@${escapeHtml(state.currentUser.handle)}</div>
+              <div style="font-size:10px; color:#008000;">${verified ? "✔ VERIFIED ARTIST" : "VERIFIED UNIQUE HANDLE"}</div>
+            </div>
+          </div>
+          <button class="win-btn red" style="width:100%; margin-bottom:6px;" onclick="switchView('user', '${safeHandle}')">🏆 MY TOP 3 &amp; RANKINGS</button>
+          <label style="font-size:10px; font-weight:bold; display:block; margin-bottom:2px;">SWAP PFP (48×48 CRUSH):</label>
+          <input type="file" accept="image/*" style="width:100%; font-size:11px; margin-bottom:6px;" onchange="updateUserPfp(this)" />
+          <button class="win-btn" style="width:100%;" onclick="logoutUser()">LOGOUT.EXE</button>
+        `;
+      } else {
+        if (topBtn) {
+          topBtn.textContent = "👤 CLAIM HANDLE";
+          topBtn.onclick = () => openWelcomeGate(true);
+        }
+        el.innerHTML = `
+          <div style="font-size:10px; margin-bottom:6px; color:#404040;">
+            Claim a unique handle. Once taken, no one else can use your name.
+          </div>
+          <input type="text" id="authHandleInput" placeholder="Unique handle (e.g. lil_pak)" style="width:100%; margin-bottom:6px; padding:5px; font-family:inherit; font-size:12px;" />
+          <label style="font-size:10px; font-weight:bold; display:block;">PFP (AUTO-CRUSHED 48×48):</label>
+          <input type="file" id="authPfpInput" accept="image/*" style="width:100%; font-size:11px; margin-bottom:6px;" />
+          <button class="win-btn red" id="authSubmitBtn" style="width:100%;" onclick="loginOrRegister()">CLAIM HANDLE / LOGIN</button>
+        `;
       }
     }
 
@@ -1660,8 +1750,46 @@
     }
 
     /* =========================================================================
-       6. IG STORY SCORECARD GENERATOR (1080x1920 PNG RECEIPT)
+       6. IG STORY SCORECARD GENERATOR & NATIVE MOBILE SHARE SHEET (REEL-STYLE)
        ========================================================================= */
+    async function shareStoryCardNative() {
+      const shareUrl = window.location.origin + window.location.pathname;
+      const shareText = `${state.latestStoryTitle} — rated on Pak's Underground Archive (@lilpunkasskid) ${shareUrl}`;
+
+      if (state.latestStoryBlob && navigator.canShare) {
+        const file = new File([state.latestStoryBlob], state.latestStoryFilename, { type: "image/png" });
+        const shareData = {
+          files: [file],
+          title: state.latestStoryTitle,
+          text: shareText
+        };
+        if (navigator.canShare(shareData)) {
+          try {
+            await navigator.share(shareData);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+      }
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: state.latestStoryTitle,
+            text: shareText,
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      // Desktop fallback: trigger PNG download
+      document.getElementById("storyCardDownloadBtn").click();
+    }
+
     function generateStoryCard(options) {
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
@@ -1799,10 +1927,18 @@
         ctx.fillText(window.location.origin + window.location.pathname, 170, 1602);
 
         const dataUrl = canvas.toDataURL("image/png");
+        const fileName = `${slugify(options.artist || "pak")}_${slugify(options.release || "score")}_story.png`;
+        state.latestStoryFilename = fileName;
+        state.latestStoryTitle = `${options.artist} - ${options.release} (${numScore !== null ? numScore + "/100" : "N/A"})`;
+
+        canvas.toBlob((blob) => {
+          state.latestStoryBlob = blob;
+        }, "image/png");
+
         document.getElementById("storyCardPreviewImg").src = dataUrl;
         const dl = document.getElementById("storyCardDownloadBtn");
         dl.href = dataUrl;
-        dl.download = `${slugify(options.artist || "pak")}_${slugify(options.release || "score")}_story.png`;
+        dl.download = fileName;
         openModal("storyCardModal");
       };
 
@@ -2425,7 +2561,6 @@
       const displayHandle = (prof && prof.handle_display) || rawHandle || "anon";
       const verified = Boolean(prof && prof.is_verified);
 
-      // Gather all reviews by this handle, sorted highest score -> lowest score
       const userReviews = state.reviews
         .filter(r => String(r.user_handle || "").trim().toLowerCase() === targetLower)
         .map(rev => {
@@ -2470,7 +2605,7 @@
                 <div style="font-size:10px; color:#00FF00; font-style:italic;">"${escapeHtml(item.rev.headline)}"</div>
               </div>
               <div style="margin-top:8px; display:flex; justify-content:flex-end;">
-                <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openStoryCardForReview('${item.rev.id}')">📱 STORY</button>
+                <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openStoryCardForReview('${item.rev.id}')">📱 SHARE</button>
               </div>
             </div>
           `).join("")}
@@ -2634,7 +2769,7 @@
             <td style="white-space:nowrap;">
               <button class="win-btn" onclick="openPostReviewModal('${escapeHtml(item.artist.name)}', '${escapeHtml(item.rel.title)}')">RATE</button>
               <button class="win-btn" onclick="openNewThreadModal('RELEASE', '${escapeHtml(item.artist.name)}', '${escapeHtml(item.rel.title)}')">FORUM (${forumCount})</button>
-              <button class="win-btn" onclick="openStoryCardForRelease('${item.rel.id}')" title="Export IG Story Card">📱</button>
+              <button class="win-btn" onclick="openStoryCardForRelease('${item.rel.id}')" title="Share IG Story Card">📱</button>
               ${state.adminPin ? `<button class="win-btn del-btn" onclick="deleteItem('releases', '${item.rel.id}', '')">[DEL]</button>` : ""}
             </td>
           </tr>
@@ -2716,7 +2851,7 @@
                   </div>
                   <div style="display:flex; align-items:center; gap:6px;">
                     ${renderScoreBadge(rev.score)}
-                    <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openStoryCardForReview('${rev.id}')">📱 STORY</button>
+                    <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openStoryCardForReview('${rev.id}')">📱 SHARE</button>
                     ${state.adminPin ? `<button class="win-btn edit-btn" onclick="openAdminEditReviewModal('${rev.id}')">[EDIT]</button>` : ""}
                     ${canUserDelete(rev.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('reviews', '${rev.id}', '${rev.owner_secret || ""}')">[DEL]</button>` : ""}
                   </div>
@@ -2738,7 +2873,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px;">
             <button class="win-btn" onclick="switchView('charts')">← BACK TO CHARTS.XLS</button>
             <div style="display:flex; gap:6px;">
-              <button class="win-btn" onclick="openStoryCardForRelease('${rel.id}')">📱 EXPORT IG STORY CARD</button>
+              <button class="win-btn" onclick="openStoryCardForRelease('${rel.id}')">📱 SHARE IG STORY CARD</button>
               ${state.adminPin ? `<button class="win-btn del-btn" onclick="deleteItem('releases', '${rel.id}', '')">[ADMIN: DELETE ALBUM]</button>` : ""}
             </div>
           </div>
@@ -2960,7 +3095,7 @@
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
                 ${renderScoreBadge(rev.score)}
-                <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openStoryCardForReview('${rev.id}')">📱 STORY</button>
+                <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openStoryCardForReview('${rev.id}')">📱 SHARE</button>
                 ${state.adminPin ? `<button class="win-btn edit-btn" onclick="openAdminEditReviewModal('${rev.id}')">[EDIT]</button>` : ""}
                 ${canUserDelete(rev.owner_secret) ? `<button class="win-btn del-btn" onclick="deleteItem('reviews', '${rev.id}', '${rev.owner_secret || ""}')">[DEL]</button>` : ""}
               </div>
@@ -3155,6 +3290,7 @@
     renderCurrentView();
     recordAndLoadHits();
     syncFromCloud();
+    openWelcomeGate(false);
   </script>
 </body>
 </html>
